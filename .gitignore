@@ -8,3 +8,7 @@ tmp/trash/
 .env.local
 .env.*.local
 public/learning-question-index.v1.json
+
+# 開発端末固有のプロジェクト接続と編集許可
+/supabase/.temp/linked-project.json
+/.codex/external-edit-allow
