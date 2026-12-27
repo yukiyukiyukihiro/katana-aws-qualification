@@ -3,7 +3,8 @@ import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { sourceLocaleOf } from '../src/questionSourceLocale';
 import type { Question } from '../src/questions';
-import { contentPayloadHash, updateContentPayloadManifest } from './content-translation-provenance';
+import { contentPayloadHash } from './content-translation-provenance';
+import { writeManifestValue, writePayloadManifest } from './materialize-natural-manifest';
 import type { NaturalQuestionRecord } from './natural-question-cache';
 import { validateNaturalReview } from './natural-question-review';
 import { mergeNaturalQuestion, naturalQuestionHash } from './natural-translation-content';
@@ -52,17 +53,7 @@ for (const { path, data } of jobs.filter((job) => job.path !== 'site.json')) {
     );
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, `${JSON.stringify(translated, null, 2)}\n`);
-    const payloadManifestPath = join(outputRoot, 'payload-manifest.json');
-    let payloadManifest: Record<string, string> = {};
-    try {
-      payloadManifest = JSON.parse(await readFile(payloadManifestPath, 'utf8'));
-    } catch (error) {
-      if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error;
-    }
-    await writeFile(
-      payloadManifestPath,
-      `${JSON.stringify(updateContentPayloadManifest(payloadManifest, path, translated), null, 2)}\n`,
-    );
+    await writePayloadManifest(outputRoot, path, translated);
     for (const [filename, value] of [
       ['manifest.json', sourceHash],
       [
@@ -87,14 +78,7 @@ for (const { path, data } of jobs.filter((job) => job.path !== 'site.json')) {
         },
       ],
     ] as const) {
-      const manifestPath = join(outputRoot, filename);
-      let manifest = {};
-      try {
-        manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-      } catch (error) {
-        if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error;
-      }
-      await writeFile(manifestPath, `${JSON.stringify({ ...manifest, [path]: value }, null, 2)}\n`);
+      await writeManifestValue(outputRoot, filename, path, value);
     }
   }
   completed++;

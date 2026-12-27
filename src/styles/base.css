@@ -1,0 +1,181 @@
+:root {
+  font-family: "Avenir Next", "Hiragino Sans", "Noto Sans JP", system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+  line-height: 1.65;
+  font-synthesis: none;
+}
+:root:lang(ja) {
+  font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", "Segoe UI", sans-serif;
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+#root {
+  display: flex;
+  min-height: 100dvh;
+  flex-direction: column;
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+  min-height: 44px;
+  border: 1px solid var(--button-line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 8px 17px;
+  font-weight: 650;
+}
+nav {
+  display: flex;
+  gap: 4px;
+}
+nav button {
+  color: var(--ink);
+  background: transparent;
+  border-color: transparent;
+  padding-inline: 12px;
+  white-space: nowrap;
+}
+button:disabled {
+  opacity: 0.51;
+  cursor: default;
+}
+a {
+  color: var(--link);
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--focus);
+  outline-offset: 3px;
+}
+.layout-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: var(--layout-gap, 1rem);
+}
+.layout-stack > :is(h1, h2, h3, p, dl, ul, a, button) {
+  margin-block: 0;
+}
+.layout-stack > :is(a, button) {
+  justify-self: start;
+}
+.shell {
+  width: min(100% - 36px, 850px);
+  margin-inline: auto;
+}
+header {
+  background: var(--canvas);
+  color: var(--ink);
+}
+.topbar {
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.brand {
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 1.24rem;
+  font-weight: 850;
+  white-space: nowrap;
+}
+.brand span {
+  color: var(--link);
+}
+nav button[aria-current] {
+  background: var(--picked);
+  color: var(--link);
+}
+main {
+  padding: 32px 0 70px;
+}
+.intro {
+  margin-bottom: 22px;
+}
+.eyebrow {
+  font-size: 0.74rem;
+  color: var(--eyebrow);
+  letter-spacing: 0.12em;
+  font-weight: 750;
+  margin: 0 0 6px;
+}
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+h1 {
+  font-size: var(--heading-1-size);
+  font-weight: 700;
+  line-height: 1.4;
+  margin-bottom: 12px;
+  overflow-wrap: anywhere;
+  hyphens: auto;
+}
+h2 {
+  font-size: var(--heading-2-size);
+  font-weight: 700;
+  line-height: 1.45;
+  margin-bottom: 12px;
+}
+h3 {
+  font-size: var(--heading-3-size);
+  font-weight: 650;
+  line-height: 1.5;
+  margin-bottom: 8px;
+}
+.intro p:last-child {
+  margin-bottom: 0;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 24px;
+}
+.metrics div {
+  background: var(--metric);
+  border-radius: 10px;
+  padding: 12px 15px;
+}
+.metrics span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.action-list {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.action-list > li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.action-list > li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.action-list > li > button {
+  flex: 0 0 auto;
+}
+.metrics strong {
+  font-size: 1.5rem;
+}

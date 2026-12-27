@@ -46,16 +46,6 @@
       }
     },
     {
-      "includes": ["src/style.css"],
-      "linter": {
-        "rules": {
-          "style": {
-            "noDescendingSpecificity": "off"
-          }
-        }
-      }
-    },
-    {
       "includes": ["src/history.ts"],
       "linter": {
         "rules": {

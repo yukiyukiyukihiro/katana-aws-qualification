@@ -1,6 +1,7 @@
 import { expect, mock, test } from 'bun:test';
 import type { GoTrueClient } from '@supabase/auth-js';
 import { SupabaseAuth } from '../src/auth/SupabaseAuth';
+import { withFetchMock } from './test-helpers';
 
 function client(
   session: { access_token: string } | null = { access_token: 'user-token' },
@@ -16,9 +17,7 @@ function client(
 test('deletion sends only the bearer token and signs out locally after server confirmation', async () => {
   const fake = client();
   const request = mock(async () => new Response(null, { status: 204 }));
-  const original = globalThis.fetch;
-  globalThis.fetch = request as unknown as typeof fetch;
-  try {
+  await withFetchMock(request as unknown as typeof fetch, async () => {
     const auth = new SupabaseAuth(fake, [], 'https://app.example', {
       url: 'https://functions.example/delete-account',
       key: 'public-function-key',
@@ -30,9 +29,7 @@ test('deletion sends only the bearer token and signs out locally after server co
     });
     expect(fake.signOut).toHaveBeenCalledWith({ scope: 'local' });
     expect(fake.getUser).toHaveBeenCalledWith('user-token');
-  } finally {
-    globalThis.fetch = original;
-  }
+  });
 });
 
 test('deletion does not call a backend without a configured session and backend', async () => {
@@ -52,9 +49,7 @@ test('deletion does not call a backend without a configured session and backend'
 test('deletion rejects a switched account before making a deletion request', async () => {
   const fake = client({ access_token: 'user-token' }, 'user-2');
   const request = mock(async () => new Response(null, { status: 204 }));
-  const original = globalThis.fetch;
-  globalThis.fetch = request as unknown as typeof fetch;
-  try {
+  await withFetchMock(request as unknown as typeof fetch, async () => {
     const auth = new SupabaseAuth(fake, [], 'https://app.example', {
       url: 'https://functions.example/delete-account',
       key: 'public-function-key',
@@ -62,7 +57,5 @@ test('deletion rejects a switched account before making a deletion request', asy
     await expect(auth.deleteAccount('user-1')).rejects.toThrow('Account changed');
     expect(request).not.toHaveBeenCalled();
     expect(fake.signOut).not.toHaveBeenCalled();
-  } finally {
-    globalThis.fetch = original;
-  }
+  });
 });

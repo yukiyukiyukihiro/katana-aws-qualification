@@ -81,6 +81,13 @@ export function record(value: unknown): Record<string, unknown> | undefined {
     : undefined;
 }
 
+export async function readCalendarResponse(response: Response) {
+  const body = record(await response.json());
+  if (body && typeof body.status === 'string' && body.status.length > 0) return body;
+  if (response.ok && body && Array.isArray(body.providers)) return body;
+  throw new Error('Invalid calendar response.');
+}
+
 export function readDeliveryOutcomes(
   value: unknown[],
   activityIds: string[],

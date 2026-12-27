@@ -1,5 +1,6 @@
-import { readFileSync, writeFileSync } from 'node:fs';
+import { writeFileSync } from 'node:fs';
 import { expect } from '@playwright/test';
+import { readSqlManifest } from '../data/sql-manifest';
 import { sql } from './commands';
 import type { VerifiedSession } from './session-proof';
 import { artifacts, gatewayOrigin, testKey } from './settings';
@@ -52,7 +53,7 @@ export async function verifyFoundation(
     await verifyPrivateRest(second.accessToken),
   ];
   const before = databaseSnapshot();
-  const statement = readFileSync(new URL('./foundation.sql', import.meta.url), 'utf8')
+  const statement = readSqlManifest('foundation.sql')
     .replaceAll('__FIRST_USER__', first.userId)
     .replaceAll('__SECOND_USER__', second.userId)
     .replaceAll('__FIRST_SESSION__', firstSessionId)

@@ -1,4 +1,4 @@
-import { access, readFile } from 'node:fs/promises';
+import { readFile } from 'node:fs/promises';
 import {
   privateLessonPageNames,
   publicLessonPageNames,
@@ -30,13 +30,8 @@ if (publicLessonPageNames.length !== new Set(publicLessonPageNames).size)
 if (privateLessonPageNames.length !== new Set(privateLessonPageNames).size)
   throw new Error('Duplicate private lesson pages.');
 
-const sitemap = `${root}/dist/sitemap.xml`;
-if (
-  await access(sitemap)
-    .then(() => true)
-    .catch(() => false)
-) {
-  const xml = await readFile(sitemap, 'utf8');
+async function verifyPublicBuild() {
+  const xml = await readFile(`${root}/dist/sitemap.xml`, 'utf8');
   for (const path of privatePaths)
     if (xml.includes(`https://kaq.katana-projects.org${path}`))
       throw new Error(`Private path in sitemap: ${path}`);
@@ -53,6 +48,7 @@ if (
   }
 }
 
+await verifyPublicBuild();
 console.log(
   `Validated ${publicPaths.length} public and ${privatePaths.length} private lesson routes across ${locales.length} locales.`,
 );

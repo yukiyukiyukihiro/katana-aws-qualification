@@ -32,6 +32,7 @@ export type QualificationProgressView =
   | { status: 'loading' | 'load-error' }
   | {
       status: 'ready' | 'saving';
+      retryRefresh?: () => void;
       revision: number;
       progress: QualificationProgress;
       answerRevisions?: Record<string, number>;

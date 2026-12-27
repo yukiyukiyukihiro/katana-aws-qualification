@@ -1,0 +1,83 @@
+@media (max-width: 700px) {
+  .dashboard-viz-metrics {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+  .dashboard-viz-metric {
+    padding: 0.9rem;
+    font-size: 0.85rem;
+  }
+  .dashboard-viz-composition {
+    grid-template-columns: 1fr;
+  }
+  .dashboard-viz-donut {
+    max-height: 13rem;
+  }
+  .dashboard-viz-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .dashboard-viz-table tbody,
+  .dashboard-viz-table tr {
+    display: block;
+  }
+  .dashboard-viz-table tr {
+    border: 1px solid var(--line);
+    border-radius: 0.8rem;
+    padding: 0.6rem;
+    margin-bottom: 0.7rem;
+  }
+  .dashboard-viz-table tbody th {
+    display: block;
+    border: 0;
+  }
+  .dashboard-viz-table td {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: 0.85rem;
+    border: 0;
+    padding-block: 0.3rem;
+  }
+  .dashboard-viz-table td::before {
+    content: attr(data-label);
+    text-align: left;
+  }
+  .dashboard-viz-bar-label {
+    font-size: 0.9rem;
+  }
+}
+
+.dashboard-viz-details > summary {
+  color: var(--link);
+  cursor: pointer;
+  min-height: 44px;
+  align-content: center;
+  overflow-wrap: anywhere;
+}
+.dashboard-viz-details .dashboard-viz-data {
+  margin-top: 0.5rem;
+}
+.dashboard-viz-lesson h3 {
+  margin-block: 0.5rem;
+}
+@media (max-width: 680px) {
+  .dashboard-viz-bars {
+    gap: 0.65rem;
+    margin-block: 0.75rem;
+  }
+  .dashboard-viz-calendar-grid {
+    gap: 0.2rem;
+  }
+  .dashboard-viz-day {
+    min-height: 2.25rem;
+    padding: 0.2rem;
+  }
+  .dashboard-viz-time-labels {
+    font-size: 0.75rem;
+    gap: 0.5rem;
+  }
+}

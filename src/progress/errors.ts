@@ -22,16 +22,19 @@ export async function reconcileAttemptConflict(
   input.onStaleGeneration?.();
 }
 
-export function recoverAttempt(
+export async function recoverAttempt(
   input: ProgressStoreInput,
   error: unknown,
   queue: MemberRetryQueue | undefined,
   repository: MemberProgressRepository | undefined,
   failed: (error: 'save') => void,
 ) {
-  return (
-    queue && repository ? reconcileAttemptConflict(input, error, queue, repository) : Promise.resolve()
-  )
-    .catch(() => undefined)
-    .finally(() => failed('save'));
+  try {
+    if (queue && repository) await reconcileAttemptConflict(input, error, queue, repository);
+  } catch (recoveryError) {
+    const message = error instanceof Error ? error.message : String(error);
+    throw new AggregateError([error, recoveryError], message, { cause: error });
+  } finally {
+    failed('save');
+  }
 }

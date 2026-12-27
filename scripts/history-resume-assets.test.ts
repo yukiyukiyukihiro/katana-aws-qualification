@@ -22,6 +22,16 @@ const asset = (locale: string) => ({
 });
 const bytes = (value: unknown) => new TextEncoder().encode(`${JSON.stringify(value, null, 2)}\n`);
 const assetBytes = (locale: string, value = asset(locale)) => bytes(value);
+function localeFromPath(path: string) {
+  const locale = LOCALES.find((value) => path === `compat.${value}.json`);
+  if (!locale) throw new Error(`Unknown asset: ${path}`);
+  return locale;
+}
+function entry(manifest: FullIndex, position: number) {
+  const value = manifest.assets[position];
+  if (!value) throw new Error(`Missing fixture at ${position}`);
+  return value;
+}
 const index = (): FullIndex => ({
   schemaVersion: 1,
   assets: LOCALES.map((locale) => {
@@ -41,14 +51,14 @@ test('compatibility full assets are accepted only with all locales and body hash
   const current = index();
   await expect(
     validateCompatibilityIndex(legacy, compatibility, current, async (path) =>
-      assetBytes(path.split('.')[1]!),
+      assetBytes(localeFromPath(path)),
     ),
   ).resolves.toBeUndefined();
 });
 
 test('rejects unauthorized full assets', async () => {
   const current = index();
-  current.assets[0] = { ...current.assets[0]!, unitId: 'fundamentals.unknown' };
+  current.assets[0] = { ...entry(current, 0), unitId: 'fundamentals.unknown' };
   await expect(
     validateCompatibilityIndex(legacy, compatibility, current, async () => assetBytes('ja')),
   ).rejects.toThrow('not authorized');
@@ -64,10 +74,10 @@ test('rejects incomplete compatibility full assets', async () => {
 
 test('rejects compatibility body hash mismatch', async () => {
   const current = index();
-  current.assets[0]!.bodyHash = '0'.repeat(64);
+  entry(current, 0).bodyHash = '0'.repeat(64);
   await expect(
     validateCompatibilityIndex(legacy, compatibility, current, async (path) =>
-      assetBytes(path.split('.')[1]!),
+      assetBytes(localeFromPath(path)),
     ),
   ).rejects.toThrow('body hash mismatch');
 });
@@ -90,28 +100,28 @@ test('rejects a compatibility record without full assets', async () => {
 test('rejects duplicated or missing locales', async () => {
   const current = index();
   current.assets[1] = {
-    ...current.assets[1]!,
-    locale: current.assets[0]!.locale,
+    ...entry(current, 1),
+    locale: entry(current, 0).locale,
     path: 'compat.ja.json',
   };
   await expect(
     validateCompatibilityIndex(legacy, compatibility, current, async (path) =>
-      assetBytes(path.split('.')[1]!),
+      assetBytes(localeFromPath(path)),
     ),
   ).rejects.toThrow('locales are incomplete');
 });
 
 test('rejects an incorrect path or embedded identity', async () => {
   const current = index();
-  current.assets[0] = { ...current.assets[0]!, path: 'compat.wrong.json' };
+  current.assets[0] = { ...entry(current, 0), path: 'compat.wrong.json' };
   await expect(
     validateCompatibilityIndex(legacy, compatibility, current, async (path) =>
-      assetBytes(path.split('.')[1]!),
+      assetBytes(localeFromPath(path)),
     ),
   ).rejects.toThrow('path mismatch');
 
   const identityIndex = index();
-  identityIndex.assets[0]!.bodyHash = bodyHash({
+  entry(identityIndex, 0).bodyHash = bodyHash({
     ...asset('ja'),
     unit: { id: 'fundamentals.other', title: 'Other' },
   });

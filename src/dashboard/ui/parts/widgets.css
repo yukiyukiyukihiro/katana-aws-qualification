@@ -1,0 +1,38 @@
+.dashboard-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+.dashboard-grid-single {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dashboard-widget-wide {
+  grid-column: 1 / -1;
+}
+.dashboard-widget.card {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  padding: clamp(1rem, 2vw, 1.25rem);
+}
+.dashboard-widget-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.dashboard-widget-heading .dashboard-chart-picker {
+  margin: 0;
+}
+.dashboard-widget-heading h2 {
+  align-self: center;
+  margin: 0;
+}
+.dashboard-empty {
+  color: var(--muted);
+}
+.dashboard-consent {
+  display: grid;
+  gap: 10px;
+}

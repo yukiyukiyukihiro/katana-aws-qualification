@@ -1,0 +1,99 @@
+.dashboard-chart-picker {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.625rem;
+  font-size: 0.9rem;
+}
+.dashboard-chart-picker select {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 0.35rem 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+.dashboard-density-help {
+  color: var(--muted);
+  align-self: end;
+}
+.dashboard-widget-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.dashboard-widget-overrides {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.dashboard-widget-overrides label,
+.dashboard-filter-field {
+  min-width: 0;
+}
+.dashboard-filter-grid input,
+.dashboard-filter-grid select,
+.dashboard-widget-options input,
+.dashboard-widget-options select {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.dashboard-widget-options input {
+  min-height: 44px;
+  padding: 0.5rem;
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+.dashboard-account-pitch {
+  display: flex;
+  justify-content: space-between;
+  gap: 1.5rem;
+  align-items: center;
+  background: linear-gradient(120deg, var(--paper), var(--hero-wash));
+}
+.dashboard-account-pitch h2 {
+  margin-block: 0.35rem;
+}
+.dashboard-account-pitch > a {
+  flex-shrink: 0;
+}
+.dashboard-filter-grid,
+.dashboard-widget-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.dashboard-filter-grid label,
+.dashboard-widget-options label,
+.dashboard-filter-field {
+  display: grid;
+  gap: 5px;
+  font-weight: 650;
+}
+.dashboard-filter-grid input,
+.dashboard-filter-grid select,
+.dashboard-widget-options select {
+  min-height: 44px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--paper);
+  color: var(--ink);
+}
+.dashboard-actions,
+.dashboard-widget-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.dashboard-actions button,
+.dashboard-widget-actions button {
+  min-width: 44px;
+}

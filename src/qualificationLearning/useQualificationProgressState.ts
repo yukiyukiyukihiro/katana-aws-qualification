@@ -7,6 +7,7 @@ import { useQualificationProgressMutations } from './useQualificationProgressMut
 import {
   shouldApplyQualificationRecordRefresh,
   useQualificationProgressRefresh,
+  withRefreshRetry,
 } from './useQualificationProgressRefresh';
 
 export type {
@@ -45,9 +46,9 @@ export function useQualificationProgress(
     active,
     busy,
     (record, run) => {
+      if (!record) return setView((previous) => withRefreshRetry(previous));
       const currentRevision = 'revision' in current.current ? current.current.revision : 0;
       if (
-        !record ||
         !shouldApplyQualificationRecordRefresh(
           active.current,
           run,
@@ -67,6 +68,7 @@ export function useQualificationProgress(
       });
       setRefreshVersion((value) => value + 1);
     },
+    (retry) => setView((previous) => withRefreshRetry(previous, retry)),
   );
 
   useEffect(() => {
@@ -78,44 +80,39 @@ export function useQualificationProgress(
     setView({ status: 'loading' });
     void request.repository
       .load()
-      .then(
-        (record) => {
-          if (active.current !== run) return;
-          const initial = { stepId: request.stepIds[0], responses: {} };
-          const progress = record
-            ? decodeQualificationProgress(record.progress, request.canonical, request.stepIds)
-            : initial;
-          const resolved = reachedProgress(
-            progress,
-            record?.reached,
-            request.canonical,
-            request.stepIds,
-            manifest,
-          );
-          setView(
-            record?.pendingConflict
-              ? {
-                  status: 'save-error',
-                  revision: record.revision,
-                  answerRevisions: record.answerRevisions,
-                  generation: record.generation,
-                  progress: resolved,
-                  conflict: true,
-                  conflictTarget: record.pendingConflict,
-                }
-              : {
-                  status: 'ready',
-                  revision: record?.revision ?? 0,
-                  answerRevisions: record?.answerRevisions,
-                  generation: record?.generation,
-                  progress: resolved,
-                },
-          );
-        },
-        () => {
-          if (active.current === run) setView({ status: 'load-error' });
-        },
-      )
+      .then((record) => {
+        if (active.current !== run) return;
+        const initial = { stepId: request.stepIds[0], responses: {} };
+        const progress = record
+          ? decodeQualificationProgress(record.progress, request.canonical, request.stepIds)
+          : initial;
+        const resolved = reachedProgress(
+          progress,
+          record?.reached,
+          request.canonical,
+          request.stepIds,
+          manifest,
+        );
+        setView(
+          record?.pendingConflict
+            ? {
+                status: 'save-error',
+                revision: record.revision,
+                answerRevisions: record.answerRevisions,
+                generation: record.generation,
+                progress: resolved,
+                conflict: true,
+                conflictTarget: record.pendingConflict,
+              }
+            : {
+                status: 'ready',
+                revision: record?.revision ?? 0,
+                answerRevisions: record?.answerRevisions,
+                generation: record?.generation,
+                progress: resolved,
+              },
+        );
+      })
       .catch(() => {
         if (active.current === run) setView({ status: 'load-error' });
       });

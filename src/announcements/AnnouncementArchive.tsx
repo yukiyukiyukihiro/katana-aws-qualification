@@ -1,14 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { usePreferences } from '../preferences';
 import { AnnouncementList } from './AnnouncementList';
-import { announcementPageSize, announcementPaginationState } from './announcementPagination';
-import {
-  type AwsAnnouncementPage,
-  mergeAnnouncementPages,
-  operatorAnnouncements,
-} from './announcementTypes';
+import { announcementPageSize } from './announcementPagination';
+import { mergeAnnouncementPages, operatorAnnouncements } from './announcementTypes';
 import { awsAnnouncementLink, firstAwsAnnouncementYear } from './awsSource';
 import { localAwsAnnouncements } from './pickups';
+import { useAnnouncementPages } from './useAnnouncementPages';
 
 export function AnnouncementArchive() {
   const { locale, t } = usePreferences();
@@ -22,14 +19,6 @@ export function AnnouncementArchive() {
     ...(year && { year }),
     ...(keyword && { q: keyword }),
   }).toString();
-  const [result, setResult] = useState<{
-    query: string;
-    pages: AwsAnnouncementPage[];
-    failedAtPage?: number;
-  }>();
-  const current = result?.query === query ? result : undefined;
-  const pages = current?.pages ?? [];
-  const failedAtPage = current?.failedAtPage;
   const picks = localAwsAnnouncements(locale, true);
   const normalized = keyword.toLocaleLowerCase(locale);
   const matches = ({ title, publishedAt }: { title: string; publishedAt: string }) =>
@@ -39,36 +28,12 @@ export function AnnouncementArchive() {
   const local = (
     pickedOnly ? picks : [...localAwsAnnouncements(locale), ...operatorAnnouncements(locale)]
   ).filter(matches);
-  const merged = mergeAnnouncementPages(pages, local, filteredPicks);
-  const pagination = announcementPaginationState({
-    pickedOnly,
+  const { pagination, failedAtPage, clearFailure, merged } = useAnnouncementPages(
+    query,
     page,
-    pages,
-    failedAtPage,
-    mergedLength: merged.length,
-  });
-  useEffect(() => {
-    if (!pagination.requestNeeded) return;
-    const controller = new AbortController();
-    void fetch(`/api/aws-announcements/?${query}&page=${pagination.requestPage}`, {
-      signal: controller.signal,
-    })
-      .then(async (response) => (response.ok ? ((await response.json()) as AwsAnnouncementPage) : null))
-      .catch(() => null)
-      .then((data) => {
-        if (controller.signal.aborted) return;
-        setResult((previous) => {
-          const loaded = previous?.query === query ? [...previous.pages] : [];
-          if (data) loaded[pagination.requestPage] = data;
-          return {
-            query,
-            pages: loaded,
-            failedAtPage: data ? undefined : page,
-          };
-        });
-      });
-    return () => controller.abort();
-  }, [query, page, pagination.requestPage, pagination.requestNeeded]);
+    pickedOnly,
+    (pages) => mergeAnnouncementPages(pages, local, filteredPicks),
+  );
   const loading = pagination.requestNeeded;
   const entries = pickedOnly
     ? local.slice(0, 3)
@@ -76,11 +41,6 @@ export function AnnouncementArchive() {
       ? []
       : merged.slice(page * announcementPageSize, (page + 1) * announcementPageSize);
   const currentYear = new Date().getUTCFullYear();
-  const clearFailure = () =>
-    setResult((previous) =>
-      previous?.query === query ? { ...previous, failedAtPage: undefined } : previous,
-    );
-
   return (
     <main className="shell announcements-page" id="main">
       <section className="announcements" aria-labelledby="announcements-title">

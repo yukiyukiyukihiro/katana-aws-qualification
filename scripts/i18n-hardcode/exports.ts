@@ -8,6 +8,7 @@ import {
   type Trace,
   type TraceOptions,
 } from './ast.ts';
+import { splitObjectPath } from './object-path.ts';
 import { importedSource } from './sources.ts';
 
 type Export = { source: Source; node: Ast };
@@ -66,14 +67,8 @@ export function namespaceValues(
   seen: Set<string>,
   options?: TraceOptions,
 ): Origin[] {
-  let [head, ...rest] = path;
-  const excluded = new Set<string>();
-  while (head && typeof head !== 'string') {
-    if (head.kind !== 'object-rest') return [];
-    for (const field of head.excluded) excluded.add(field);
-    [head, ...rest] = rest;
-  }
-  if (!head || excluded.has(head)) return [];
-  const exported = resolveExport(sources, source, head);
-  return exported ? trace(exported.source, exported.node, rest, seen, options) : [];
+  const objectPath = splitObjectPath(path);
+  if (!objectPath || objectPath.excluded.has(objectPath.head)) return [];
+  const exported = resolveExport(sources, source, objectPath.head);
+  return exported ? trace(exported.source, exported.node, objectPath.rest, seen, options) : [];
 }

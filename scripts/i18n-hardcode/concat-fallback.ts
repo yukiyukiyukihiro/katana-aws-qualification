@@ -10,15 +10,8 @@ import {
   type Source,
 } from './ast.ts';
 import { callArguments } from './calls.ts';
-import {
-  argumentLength,
-  type ConcatSelection,
-  fixedIndex,
-  knownArrayLength,
-  knownConcatSelection,
-  selectedConcatOrigins,
-  unwrap,
-} from './concat-index.ts';
+import { argumentLength, type ConcatSelection, concatOffset, unwrap } from './concat-index.ts';
+import { knownConcatSelection, selectedConcatOrigins } from './concat-selection.ts';
 import { mappedPaths } from './mapped-path.ts';
 
 type Recur = (node: Ast | undefined, path: Path) => Origin[];
@@ -61,10 +54,9 @@ export function possibleConcatSelection(
   path: Path,
   environment: Map<string, Binding[]>,
 ): ConcatSelection | undefined {
-  const index = fixedIndex(path);
-  const receiverLength = knownArrayLength(source, receiver, environment, new Set());
-  if (index === undefined || receiverLength === undefined || index < receiverLength) return undefined;
-  let relative = index - receiverLength;
+  const offset = concatOffset(source, receiver, path, environment);
+  if (!offset || offset.index < offset.receiverLength) return undefined;
+  let relative = offset.relative;
   for (const argument of argumentsList) {
     const shape = argumentLength(source, argument, environment);
     if (shape) {

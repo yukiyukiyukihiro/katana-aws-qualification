@@ -40,7 +40,7 @@ test('guest qualification progress can be exported and safely imported into an a
   await setRealSession(page, member);
   await page.goto(course);
   const cookieSettings = page.getByRole('button', { name: '必要なもののみ' });
-  if (await cookieSettings.isVisible().catch(() => false)) await cookieSettings.click();
+  if (await cookieSettings.isVisible()) await cookieSettings.click();
   await acceptTermsIfNeeded(page);
   const entry = page.getByRole('region', {
     name: /端末の記録を引き継ぐ.*セキュアなアーキテクチャを設計する/,

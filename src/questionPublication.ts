@@ -48,7 +48,9 @@ export function parsePublishedQuestionContent(value: unknown): PublishedQuestion
   };
 }
 
-export async function loadPublishedQuestionContent(fetcher: typeof fetch = fetch) {
+export type QuestionFetcher = (input: RequestInfo | URL, init?: RequestInit) => Promise<Response>;
+
+export async function loadPublishedQuestionContent(fetcher: QuestionFetcher = fetch) {
   const response = await fetcher(`/${publicationPath}`, { cache: 'no-cache' });
   if (!response.ok) throw new Error('loadQuestionError');
   return parsePublishedQuestionContent(await response.json());

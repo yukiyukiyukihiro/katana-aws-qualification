@@ -1,0 +1,114 @@
+.exam-bar {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 14px;
+  margin-bottom: 14px;
+  padding: 12px 16px;
+  border-radius: 10px;
+  background: var(--metric);
+  color: var(--ink);
+}
+.exam-bar.ending {
+  background: var(--wrong);
+  color: var(--danger);
+}
+.exam-bar span {
+  font-size: 0.82rem;
+}
+.exam-clock {
+  font-size: 1.45rem;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+}
+.exam-score {
+  font-weight: 800;
+  font-size: 1.65rem;
+  margin-bottom: 10px;
+}
+.exam-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+}
+.exam-actions button[aria-pressed="true"] {
+  background: var(--flag);
+  border-color: var(--flag-line);
+}
+.exam-nav {
+  justify-content: space-between;
+}
+.exam-map {
+  margin-top: 16px;
+}
+.exam-map select {
+  font: inherit;
+}
+.exam-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(47px, 1fr));
+  gap: 6px;
+  margin: 14px 0 18px;
+}
+.exam-grid button {
+  padding: 5px;
+}
+.exam-grid .answered {
+  background: var(--answered);
+}
+.exam-grid [aria-current="step"] {
+  border: 2px solid var(--focus);
+}
+.domain-scores {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.domain-scores div {
+  border-radius: 8px;
+  background: var(--surface);
+  padding: 8px 12px;
+}
+.domain-scores dd {
+  margin: 0;
+  font-weight: 800;
+}
+.exam-solutions {
+  margin-top: 16px;
+}
+.exam-solutions details {
+  padding: 10px 0;
+  border-top: 1px solid var(--line);
+}
+.exam-solutions summary {
+  cursor: pointer;
+  font-weight: 650;
+}
+.exam-solutions details p {
+  margin: 8px 0;
+}
+.exam-solutions li + li {
+  margin-top: 10px;
+}
+@media (max-width: 540px) {
+  .topbar {
+    flex-wrap: wrap;
+    padding-block: 8px;
+  }
+  .topbar nav {
+    width: 100%;
+  }
+  .topbar nav button {
+    flex: 1;
+    padding-inline: 5px;
+  }
+}
+.exam-question-title {
+  scroll-margin-top: 105px;
+}

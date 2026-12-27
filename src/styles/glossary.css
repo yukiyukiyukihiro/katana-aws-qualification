@@ -1,0 +1,95 @@
+.glossary-page {
+  max-width: 940px;
+}
+.glossary-search {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 30rem;
+  margin-block: 1.25rem;
+}
+.glossary-search label {
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.glossary-search input {
+  min-height: 44px;
+  border: 1px solid var(--button-line);
+  border-radius: 8px;
+  padding-inline: 0.75rem;
+  background: var(--paper);
+  color: var(--ink);
+}
+.glossary-index {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  padding-block: 0.6rem;
+  margin-block-end: 1.5rem;
+  border-block: 1px solid var(--line);
+}
+.glossary-index a {
+  display: grid;
+  place-items: center;
+  min-width: 40px;
+  min-height: 44px;
+  border-radius: 6px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.glossary-groups {
+  display: grid;
+  gap: 1.5rem;
+}
+.glossary-groups h2 {
+  margin-block-end: 0.4rem;
+  font-size: 1.2rem;
+  color: var(--link);
+}
+.glossary-groups dl {
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+}
+.glossary-row {
+  display: grid;
+  grid-template-columns: minmax(9rem, 1fr) minmax(0, 2.6fr);
+  gap: 0.35rem 1rem;
+  padding: 0.85rem 1rem;
+}
+.glossary-row + .glossary-row {
+  border-top: 1px solid var(--line);
+}
+.glossary-row dt span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.glossary-row dd {
+  margin: 0;
+}
+.glossary-row dd a {
+  text-underline-offset: 0.18em;
+}
+.glossary-index a:hover {
+  background: var(--picked);
+}
+.glossary-groups :is(h2, dt) {
+  scroll-margin-block-start: 1rem;
+}
+.glossary-row:has(dt:target) {
+  background: var(--picked);
+  border-radius: inherit;
+}
+@media (max-width: 560px) {
+  .glossary-row {
+    grid-template-columns: 1fr;
+  }
+}
+.cert-fee-note {
+  color: var(--muted);
+  font-size: 0.875rem;
+  margin-block: 0.65rem 1.25rem;
+}

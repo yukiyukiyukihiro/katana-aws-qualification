@@ -4,13 +4,13 @@ import { overlayFundamentalsContent } from '../fundamentals/contentLocalization'
 import { fundamentalsQuestionArchives } from '../fundamentals/questionHistory';
 import type { Locale } from '../locales';
 import { loadQuestionBank } from '../questionLocalization';
+import type { QuestionFetcher as Fetcher } from '../questionPublication';
 import { sourceLocaleOf } from '../questionSourceLocale';
 import { parseQuestions, type Question, questionKey } from '../questions';
 import { createLegacyQuestionResolver } from './legacyQuestionResolver';
 
 type IndexEntry = [string, string] | null;
 type QuestionIndex = { schemaVersion: 1; questions: Record<string, IndexEntry> };
-type Fetcher = (input: RequestInfo | URL) => Promise<Response>;
 function questionIdentity(question: Question) {
   return {
     ...question,

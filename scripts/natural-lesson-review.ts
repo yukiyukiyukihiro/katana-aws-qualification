@@ -6,6 +6,7 @@ import type { NarrativeUnit } from './fundamentals-translation-data';
 import { type NaturalQuestionReview, validateNaturalReview } from './natural-question-review';
 import { runNaturalTranslationAgent } from './natural-translation-agent';
 import { schemaFor } from './natural-translation-schema';
+import { hasCachedWork, uniqueKeyBatches } from './natural-work-partition';
 
 const root = 'output/question-quality/ai/lesson-review';
 type LessonReviewRecord = { review: NaturalQuestionReview; model: string; thread: string };
@@ -19,12 +20,19 @@ export function lessonQuestion(unit: NarrativeUnit) {
 export async function readLessonReview(unit: NarrativeUnit) {
   const question = lessonQuestion(unit);
   if (!question) return;
-  const record: LessonReviewRecord = JSON.parse(
-    await readFile(join(root, 'cache', `${unit.hash}.json`), 'utf8'),
-  );
+  const source = await readFile(join(root, 'cache', `${unit.hash}.json`), 'utf8');
+  const record: LessonReviewRecord = JSON.parse(source);
   validateNaturalReview(question, record.review);
   assert(record.model && record.thread, 'Missing lesson semantic review provenance');
   return record;
+}
+
+export function lessonReviewBatches(units: readonly NarrativeUnit[], size: number) {
+  return uniqueKeyBatches(units, size, (unit) => {
+    const question = lessonQuestion(unit);
+    assert(question, 'Lesson review requires a question ID');
+    return question.id;
+  });
 }
 
 async function generateLessonReviews() {
@@ -37,16 +45,11 @@ async function generateLessonReviews() {
   );
   const pending: NarrativeUnit[] = [];
   for (const unit of unique.values()) {
-    try {
-      await readLessonReview(unit);
-    } catch {
-      pending.push(unit);
-    }
+    if (!(await hasCachedWork(() => readLessonReview(unit)))) pending.push(unit);
   }
   const batchSize = 12;
   let completed = unique.size - pending.length;
-  for (let offset = 0; offset < pending.length; offset += batchSize) {
-    const batch = pending.slice(offset, offset + batchSize);
+  for (const batch of lessonReviewBatches(pending, batchSize)) {
     let failure: unknown;
     for (let attempt = 0; attempt < 3; attempt++) {
       const directory = join(root, 'batches', `${batch[0].hash}-${Date.now()}-${attempt}`);

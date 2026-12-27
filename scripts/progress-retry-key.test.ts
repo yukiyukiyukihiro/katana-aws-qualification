@@ -2,6 +2,7 @@ import { expect, test } from 'bun:test';
 import type { Attempt } from '../src/attempts';
 import type { MemberProgressRepository } from '../src/progress/member';
 import { MemberRetryQueue } from '../src/progress/retryQueue';
+import { memoryStorage } from './test-helpers';
 
 const owner = { kind: 'member' as const, generation: 1, userId: 'member-a' };
 
@@ -26,15 +27,6 @@ function attempt(selected: string[], format?: Attempt['format']): Attempt {
   };
 }
 
-function storage() {
-  const values = new Map<string, string>();
-  return {
-    getItem: (key: string) => values.get(key) ?? null,
-    removeItem: (key: string) => void values.delete(key),
-    setItem: (key: string, value: string) => void values.set(key, value),
-  };
-}
-
 test('retry keys preserve structured answer order but normalize ordinary choices', async () => {
   const queue = new MemberRetryQueue(owner, {
     getItem: () => null,
@@ -53,7 +45,7 @@ test('retry keys preserve structured answer order but normalize ordinary choices
 });
 
 test('member outbox survives queue recreation and flushes the original UUID', async () => {
-  const local = storage();
+  const local = memoryStorage();
   const first = new MemberRetryQueue(owner, local);
   await first.setServerGeneration(4);
   const queued = await first.enqueue('saa-c03', attempt(['A']));
@@ -74,7 +66,7 @@ test('member outbox survives queue recreation and flushes the original UUID', as
 });
 
 test('member outbox from an old server generation is discarded', async () => {
-  const local = storage();
+  const local = memoryStorage();
   const first = new MemberRetryQueue(owner, local);
   await first.setServerGeneration(4);
   await first.enqueue('saa-c03', attempt(['A']));
@@ -85,7 +77,7 @@ test('member outbox from an old server generation is discarded', async () => {
 });
 
 test('stale generation cleanup failure cannot resurrect pending events', async () => {
-  const local = storage();
+  const local = memoryStorage();
   const first = new MemberRetryQueue(owner, local);
   await first.setServerGeneration(4);
   await first.enqueue('saa-c03', attempt(['A']));
@@ -98,7 +90,7 @@ test('stale generation cleanup failure cannot resurrect pending events', async (
 });
 
 test('member outbox storage failure rejects enqueue without retaining a false success', async () => {
-  const local = storage();
+  const local = memoryStorage();
   local.setItem = () => {
     throw new Error('storage unavailable');
   };
@@ -109,7 +101,7 @@ test('member outbox storage failure rejects enqueue without retaining a false su
 });
 
 test('two queues merge pending events in the shared owner outbox', async () => {
-  const local = storage();
+  const local = memoryStorage();
   const first = new MemberRetryQueue(owner, local);
   const second = new MemberRetryQueue(owner, local);
   await first.setServerGeneration(4);
@@ -122,7 +114,7 @@ test('two queues merge pending events in the shared owner outbox', async () => {
 });
 
 test('two tabs retain separately identified identical pending answers after reload', async () => {
-  const local = storage();
+  const local = memoryStorage();
   const first = new MemberRetryQueue(owner, local);
   const second = new MemberRetryQueue(owner, local);
   await Promise.all([first.setServerGeneration(4), second.setServerGeneration(4)]);

@@ -86,6 +86,6 @@ export async function atomicReplace(path: URL, bytes: Uint8Array): Promise<void>
     await writeFile(temp, bytes, { flag: 'wx' });
     await rename(temp, path);
   } finally {
-    await rm(temp, { force: true }).catch(() => undefined);
+    await rm(temp, { force: true });
   }
 }

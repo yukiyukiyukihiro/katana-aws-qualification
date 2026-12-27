@@ -9,6 +9,7 @@ import {
   type CalendarStatus,
   connectionRevision,
   type DestinationAvailability,
+  readCalendarResponse,
   readDeliveryOutcomes,
   record,
 } from './connectedCalendarResponse';
@@ -46,14 +47,13 @@ export function createConnectedCalendarClient(getToken: () => Promise<string>) {
       body: JSON.stringify(input),
       signal,
     });
-    const body = record(await response.json().catch(() => undefined));
-    if (!body && !response.ok) return { status: 'service-unavailable' };
-    if (!body) throw new Error('Invalid calendar response.');
-    return body;
+    return readCalendarResponse(response);
   }
 
-  const status = (result: Record<string, unknown>) =>
-    typeof result.status === 'string' ? result.status : 'service-unavailable';
+  const status = (result: Record<string, unknown>) => {
+    if (typeof result.status !== 'string') throw new Error('Missing calendar status.');
+    return result.status;
+  };
 
   return {
     async availability(signal?: AbortSignal): Promise<DestinationAvailability[] | CalendarStatus> {

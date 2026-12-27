@@ -1,31 +1,15 @@
 import { expect, test } from 'bun:test';
-import {
-  type BrowserStorage,
-  createGuestProgressRepository,
-  guestProgressConsentKey,
-} from '../src/progress/guest';
+import { createGuestProgressRepository, guestProgressConsentKey } from '../src/progress/guest';
 import { clearGuestLearningMemory } from '../src/progress/guestMemoryLifecycle';
 import { resetGuestProgress } from '../src/progress/storeGuestExams';
 import {
   GuestQualificationProgress,
   qualificationProgressPrefix,
 } from '../src/qualificationLearning/guestProgress';
-
-function storage(): BrowserStorage {
-  const values = new Map<string, string>();
-  return {
-    get length() {
-      return values.size;
-    },
-    key: (index) => [...values.keys()][index] ?? null,
-    getItem: (key) => values.get(key) ?? null,
-    setItem: (key, value) => void values.set(key, value),
-    removeItem: (key) => void values.delete(key),
-  };
-}
+import { memoryStorage } from './test-helpers';
 
 test('guest qualification responses persist only after consent and survive a new repository', async () => {
-  const disk = storage();
+  const disk = memoryStorage();
   const guest = new GuestQualificationProgress(disk, () => true);
   await guest.save('saa-c03', 'secure-architecture', 0, { stepId: 'check/q1' });
   const key = `${qualificationProgressPrefix}saa-c03.secure-architecture`;
@@ -42,7 +26,7 @@ test('guest qualification responses persist only after consent and survive a new
 });
 
 test('guest unsubmitted selections survive reload after consent', async () => {
-  const disk = storage();
+  const disk = memoryStorage();
   disk.setItem(guestProgressConsentKey, 'granted');
   const guest = new GuestQualificationProgress(disk, () => true);
   await guest.save('saa-c03', 'secure-architecture', 0, {
@@ -66,7 +50,7 @@ test('guest unsubmitted selections survive reload after consent', async () => {
 });
 
 test('guest data reset removes saved qualification progress', async () => {
-  const disk = storage();
+  const disk = memoryStorage();
   disk.setItem(guestProgressConsentKey, 'granted');
   const guest = new GuestQualificationProgress(disk, () => true);
   await guest.save('saa-c03', 'secure-architecture', 0, { stepId: 'one' });
@@ -79,7 +63,7 @@ test('guest data reset removes saved qualification progress', async () => {
 });
 
 test('stale writes and owner changes cannot overwrite saved guest progress', async () => {
-  const disk = storage();
+  const disk = memoryStorage();
   disk.setItem(guestProgressConsentKey, 'granted');
   let current = true;
   const first = new GuestQualificationProgress(disk, () => current);
@@ -99,7 +83,7 @@ test('stale writes and owner changes cannot overwrite saved guest progress', asy
 });
 
 test('corrupt saved records do not become an empty progress record', async () => {
-  const disk = storage();
+  const disk = memoryStorage();
   disk.setItem(guestProgressConsentKey, 'granted');
   disk.setItem(`${qualificationProgressPrefix}saa-c03.secure-architecture`, '{broken');
   const guest = new GuestQualificationProgress(disk, () => true);
@@ -108,7 +92,7 @@ test('corrupt saved records do not become an empty progress record', async () =>
 });
 
 test('reset removes in-memory progress and prevents a queued write from restoring it', async () => {
-  const disk = storage();
+  const disk = memoryStorage();
   const guest = new GuestQualificationProgress(disk, () => true);
   await guest.save('saa-c03', 'secure-architecture', 0, { stepId: 'one' });
   const pending = guest.save('saa-c03', 'secure-architecture', 1, { stepId: 'two' });

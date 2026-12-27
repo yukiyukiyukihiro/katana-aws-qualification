@@ -11,6 +11,7 @@ on:
       - 'scripts/data-migrations.ts'
       - 'scripts/run-data-integration.ts'
       - 'scripts/run-pr254-draft-current-migration.ts'
+      - 'scripts/pr254-draft-current-*.ts'
       - 'scripts/pr254-submitted-history-test.ts'
       - 'scripts/pr254-test-migrations.ts'
       - 'scripts/pr254-production-order-test.ts'
@@ -59,11 +60,12 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - uses: oven-sh/setup-bun@v2.2.0
         with:
-          bun-version: '1.4.5'
-      - uses: actions/setup-node@v7.1.0
+          bun-version: '1.5.0'
+      - uses: actions/setup-node@v7.2.0
         with:
           node-version: '26'
       - run: bun install --frozen-lockfile
+      - run: bun run data:typecheck
       - run: bun run data:integration
       - run: bun run fundamentals:draft-current-migration
       - run: bun scripts/pr254-production-order-test.ts

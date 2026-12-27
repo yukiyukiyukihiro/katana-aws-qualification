@@ -1,0 +1,23 @@
+name: Source length
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  implementation:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          fetch-depth: 2
+      - uses: oven-sh/setup-bun@v2.2.0
+        with:
+          bun-version: '1.5.0'
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: '26'
+      - run: bun test scripts/source-length.test.ts
+      - name: Audit all sources and reject oversized additions and edits
+        shell: bash
+        run: |
+          git diff --name-only --diff-filter=ACMRT -z HEAD^1 HEAD > "$RUNNER_TEMP/files"
+          git ls-files -z | bun scripts/source-length.ts --changes "$RUNNER_TEMP/files"

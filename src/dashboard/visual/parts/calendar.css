@@ -1,0 +1,99 @@
+.dashboard-widget-kind-trend .dashboard-viz-svg {
+  max-height: 20rem;
+}
+.dashboard-viz-conditions summary {
+  cursor: pointer;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.dashboard-viz-conditions dl {
+  display: grid;
+  gap: 0.5rem;
+}
+.dashboard-viz-conditions dl > div {
+  display: grid;
+  grid-template-columns: minmax(5rem, 1fr) 3fr;
+  gap: 0.75rem;
+}
+.dashboard-viz-conditions dd {
+  margin: 0;
+}
+.dashboard-viz-calendar > label {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-block: 1rem;
+}
+.dashboard-viz-calendar select,
+.dashboard-viz-pagination select {
+  min-height: 44px;
+  max-width: 100%;
+}
+.dashboard-viz-calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+.dashboard-viz-weekday {
+  text-align: center;
+  font-size: 0.8rem;
+}
+.dashboard-viz-day {
+  display: grid;
+  align-content: space-between;
+  gap: 0.3rem;
+  min-height: 3rem;
+  border: 1px solid var(--line);
+  border-radius: 0.45rem;
+  padding: 0.3rem;
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-viz-day strong {
+  font-size: 0.8rem;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.dashboard-viz-day > span {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+.dashboard-viz-outside {
+  opacity: 0.25;
+}
+.dashboard-viz-data {
+  margin-top: 1.5rem;
+  min-width: 0;
+}
+.dashboard-viz-table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 0.85rem;
+}
+.dashboard-viz-table caption {
+  text-align: left;
+  margin-bottom: 0.75rem;
+  font-weight: 600;
+}
+.dashboard-viz-table th,
+.dashboard-viz-table td {
+  padding: 0.7rem 0.45rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  text-align: left;
+}
+.dashboard-viz-table th {
+  font-weight: 600;
+}
+.dashboard-viz-table .dashboard-viz-numeric {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.dashboard-viz-pagination {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: flex-end;
+  margin-top: 1rem;
+}

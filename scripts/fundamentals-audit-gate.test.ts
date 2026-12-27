@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { withDelivery } from './fundamentals-audit-fixture-io';
@@ -23,55 +23,56 @@ test('validates the published 12-unit delivery and all 10 locales', async () => 
     rmSync(temporaryRoot, { recursive: true, force: true });
   }
 });
-test('rejects an empty published unit even when its ledger SHA is updated', () => {
+test('rejects a mismatched published unit SHA', () => {
   const mutated = ledger();
   const first = required(index.units[0], 'missing test unit');
   const firstAsset = required(mutated.assets.ja.units[first.unitId], 'missing test asset');
   firstAsset.sha256 = '0'.repeat(64);
   expect(() => checkFundamentalsAudit(root, mutated)).toThrow('file SHA-256 mismatch');
+});
+
+type DeliveryAssessment = Pick<Asset, 'checkpoints' | 'finalQuestions'>;
+
+function rejectInvalidSequence(mutate: (asset: DeliveryAssessment) => void) {
   withDelivery(root, (temporaryRoot) => {
     const path = join(temporaryRoot, 'public/fundamentals/delivery/cloud-concepts.json');
-    const asset = read<Pick<Asset, 'checkpoints' | 'finalQuestions'>>(path);
+    const asset = read<DeliveryAssessment>(path);
+    mutate(asset);
+    writeFileSync(path, JSON.stringify(asset));
+    expect(() => checkFundamentalsAudit(temporaryRoot, ledger(temporaryRoot))).toThrow(
+      'invalid question sequence',
+    );
+  });
+}
+
+test('rejects an empty published unit even with a matching SHA', () => {
+  rejectInvalidSequence((asset) => {
     asset.checkpoints = [];
     asset.finalQuestions = [];
-    writeFileSync(path, JSON.stringify(asset));
-    expect(() => checkFundamentalsAudit(temporaryRoot, ledger(temporaryRoot))).toThrow(
-      'invalid question sequence',
-    );
-    cpSync(join(root, 'public/fundamentals/delivery/cloud-concepts.json'), path);
-    const invalidChoice = read<Pick<Asset, 'checkpoints' | 'finalQuestions'>>(path);
-    const choiceQuestion = required(invalidChoice.finalQuestions[0], 'missing final question');
-    const secondChoice = required(choiceQuestion.choices?.[1], 'missing second choice');
-    secondChoice.id = choiceQuestion.choices?.[0]?.id ?? 'A';
-    writeFileSync(path, JSON.stringify(invalidChoice));
-    expect(() => checkFundamentalsAudit(temporaryRoot, ledger(temporaryRoot))).toThrow(
-      'invalid question sequence',
-    );
   });
 });
-test('rejects checkpoint/final reassignment and duplicate IDs', () => {
-  withDelivery(root, (temporaryRoot) => {
-    const path = join(temporaryRoot, 'public/fundamentals/delivery/cloud-concepts.json');
-    const asset = read<Pick<Asset, 'checkpoints' | 'finalQuestions'>>(path);
+
+test('rejects duplicate choice IDs', () => {
+  rejectInvalidSequence((asset) => {
+    const question = required(asset.finalQuestions[0], 'missing final question');
+    const first = required(question.choices?.[0], 'missing first choice');
+    required(question.choices?.[1], 'missing second choice').id = first.id;
+  });
+});
+
+test('rejects checkpoint/final reassignment', () => {
+  rejectInvalidSequence((asset) => {
     [asset.checkpoints, asset.finalQuestions] = [asset.finalQuestions, asset.checkpoints];
-    writeFileSync(path, JSON.stringify(asset));
-    expect(() => checkFundamentalsAudit(temporaryRoot, ledger(temporaryRoot))).toThrow(
-      'invalid question sequence',
-    );
-    cpSync(join(root, 'public/fundamentals/delivery/cloud-concepts.json'), path);
-    const duplicate = JSON.parse(readFileSync(path, 'utf8')) as {
-      checkpoints: Array<{ id: string }>;
-      finalQuestions: Array<{ id: string }>;
-    };
-    const firstFinal = required(duplicate.finalQuestions[0], 'missing final questions');
-    const secondFinal = required(duplicate.finalQuestions[1], 'missing final questions');
-    secondFinal.id = firstFinal.id;
-    writeFileSync(path, JSON.stringify(duplicate));
-    expect(() => checkFundamentalsAudit(temporaryRoot, ledger(temporaryRoot))).toThrow(
-      'invalid question sequence',
-    );
   });
 });
+
+test('rejects duplicate final question IDs', () => {
+  rejectInvalidSequence(({ finalQuestions }) => {
+    const first = required(finalQuestions[0], 'missing first question');
+    required(finalQuestions[1], 'missing second question').id = first.id;
+  });
+});
+
 test('rejects incomplete, partial, zero-entry and missing-AWS evidence', async () => {
   const value = ledger();
   const firstId = Object.keys(value.entries)[0];
@@ -123,8 +124,8 @@ test('binds reviewed evidence to a non-empty ID-specific file', () => {
     expect(() => checkFundamentalsAudit(temporaryRoot, candidate)).toThrow('invalid evidence path');
   });
 });
-test('rejects ledger and evidence content mismatches', () => {
-  for (const mutation of ['url', 'prompt'])
+for (const mutation of ['url', 'prompt'])
+  test(`rejects evidence with inconsistent ${mutation}`, () => {
     withDelivery(root, (temporaryRoot) => {
       const candidate = ledger(temporaryRoot);
       const firstId = Object.keys(candidate.entries)[0];
@@ -143,4 +144,4 @@ test('rejects ledger and evidence content mismatches', () => {
         'incomplete evidence section',
       );
     });
-});
+  });

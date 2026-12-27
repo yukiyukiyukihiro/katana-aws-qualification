@@ -1,24 +1,16 @@
 import { expect, test } from 'bun:test';
-import { createMemberLessonRepository } from '../src/fundamentals/state/memberRepository';
 import { MemberDraftConflictError } from '../src/fundamentals/state/conflicts';
+import { createMemberLessonRepository } from '../src/fundamentals/state/memberRepository';
 import { emptyLessonSnapshot, lessonAsset, lessonSessionId } from './fundamentals-state-fixture';
-
-function client(values: unknown[]) {
-  const calls: { args: Record<string, unknown>; name: string }[] = [];
-  return {
-    calls,
-    rpc: async <T>(name: string, args: Record<string, unknown>) => {
-      calls.push({ name, args });
-      const value = values.shift();
-      if (value instanceof Error) throw value;
-      return value as T;
-    },
-    select: async <T>() => [] as T,
-  };
-}
+import { memberRpcClient } from './test-helpers';
 
 test('uses exact RPC contracts with caller receipts and fixed question references', async () => {
-  const transport = client([4, emptyLessonSnapshot(), emptyLessonSnapshot(), emptyLessonSnapshot()]);
+  const transport = memberRpcClient([
+    4,
+    emptyLessonSnapshot(),
+    emptyLessonSnapshot(),
+    emptyLessonSnapshot(),
+  ]);
   const repository = createMemberLessonRepository({ client: transport, isCurrent: () => true });
   await repository.initialize();
   await repository.recordStep(lessonAsset, {
@@ -90,7 +82,7 @@ test('rejects malformed snapshots and owner changes after an RPC await', async (
   resolve?.(emptyLessonSnapshot());
   await expect(pending).rejects.toThrow('Progress owner changed');
   const malformed = createMemberLessonRepository({
-    client: client([1, { bad: true }]),
+    client: memberRpcClient([1, { bad: true }]),
     isCurrent: () => true,
   });
   await malformed.initialize();
@@ -110,18 +102,21 @@ test('validates every requested summary field and identity', async () => {
     latestScore: null,
     requiredScore: null,
   };
-  const repository = createMemberLessonRepository({ client: client([3, [row]]), isCurrent: () => true });
+  const repository = createMemberLessonRepository({
+    client: memberRpcClient([3, [row]]),
+    isCurrent: () => true,
+  });
   await repository.initialize();
   await expect(repository.summaries([unit])).resolves.toEqual([row]);
   const perfect = { ...row, latestScore: 12, requiredScore: 10 };
   const perfectRepository = createMemberLessonRepository({
-    client: client([3, [perfect]]),
+    client: memberRpcClient([3, [perfect]]),
     isCurrent: () => true,
   });
   await perfectRepository.initialize();
   await expect(perfectRepository.summaries([unit])).resolves.toEqual([perfect]);
   const invalid = createMemberLessonRepository({
-    client: client([3, [{ ...row, extra: true }]]),
+    client: memberRpcClient([3, [{ ...row, extra: true }]]),
     isCurrent: () => true,
   });
   await invalid.initialize();
@@ -130,7 +125,7 @@ test('validates every requested summary field and identity', async () => {
 
 test('retains an ambiguous member draft and exposes a recoverable conflict', async () => {
   const repository = createMemberLessonRepository({
-    client: client([3, { status: 'conflict', unitId: lessonAsset.unit.id, candidates: [] }]),
+    client: memberRpcClient([3, { status: 'conflict', unitId: lessonAsset.unit.id, candidates: [] }]),
     isCurrent: () => true,
   });
   await repository.initialize();

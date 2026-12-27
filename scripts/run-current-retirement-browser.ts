@@ -1,6 +1,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { readSqlManifest } from '../test/data/sql-manifest.ts';
 import { fixtureKey } from '../test/progress/settings';
 import {
   env,
@@ -12,7 +13,10 @@ import {
 import { psqlAsDatabaseOwner } from './current-candidate-test-shared.ts';
 
 const fixedUserId = '78787878-7878-4787-8787-787878787878';
-const sql = (name: string) => readFileSync(resolve(import.meta.dir, `../test/data/${name}`), 'utf8');
+const sql = (name: string) =>
+  name === 'verify-fundamentals-progress-cutover-guard.sql'
+    ? readSqlManifest(name)
+    : readFileSync(resolve(import.meta.dir, `../test/data/${name}`), 'utf8');
 let gateway: ReturnType<typeof spawn> | undefined;
 try {
   await startCandidateDatabase([

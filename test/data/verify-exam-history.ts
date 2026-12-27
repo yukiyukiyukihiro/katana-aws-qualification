@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import { verificationFile } from './verification-sql-files.ts';
 
 export function verifyExamHistoryRead(userA: string, userB: string) {
   const result = spawnSync(
@@ -22,7 +23,7 @@ export function verifyExamHistoryRead(userA: string, userB: string) {
       '-v',
       `user_b=${userB}`,
       '-f',
-      '/verification/verify-exam-history-read.sql',
+      verificationFile('verify-exam-history-read.sql'),
     ],
     { stdio: 'inherit' },
   );

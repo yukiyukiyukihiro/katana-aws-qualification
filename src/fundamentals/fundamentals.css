@@ -1,59 +1,44 @@
 .fundamentals-page {
   max-width: 900px;
 }
-
 .fundamentals-page > .intro h1 {
   overflow-wrap: anywhere;
 }
-
 .fundamentals-page > p:first-child .fundamentals-back {
   padding-inline: 0;
   border: 0;
   background: transparent;
   color: var(--link);
 }
-
 .fundamentals-lesson {
   margin: 22px 0;
 }
-
 .fundamentals-lesson h2 {
   margin-top: 22px;
 }
-
-.fundamentals-lesson h2:first-child {
-  margin-top: 0;
-}
-
 .fundamentals-question {
   margin-top: 22px;
 }
-
 .fundamentals-catalog {
   display: grid;
   gap: 14px;
 }
-
 .fundamentals-unit-card {
   display: grid;
   gap: 8px;
 }
-
 .fundamentals-unit-card h2,
 .fundamentals-unit-card p {
   margin-bottom: 0;
 }
-
 .fundamentals-unit-card > button {
   justify-self: start;
   margin-top: 4px;
 }
-
 .fundamentals-planned {
   color: var(--muted);
   font-weight: 700;
 }
-
 .fundamentals-steps {
   display: flex;
   flex-wrap: wrap;
@@ -62,43 +47,38 @@
   border-block: 1px solid var(--border);
   color: var(--muted);
 }
-
 .fundamentals-steps [aria-current="step"] {
   color: var(--link);
   font-weight: 700;
 }
-
 .fundamentals-reading {
   display: grid;
   gap: 24px;
   margin-block: 24px;
 }
-
 .fundamentals-reading-section,
 .fundamentals-objectives {
   line-height: 1.85;
   overflow-wrap: anywhere;
 }
-
 .fundamentals-reading-section h2 {
   scroll-margin-top: 24px;
 }
-
+.fundamentals-lesson h2:first-child {
+  margin-top: 0;
+}
 .fundamentals-worked-example,
 .fundamentals-misconception {
   margin-block: 24px;
   padding-inline-start: 20px;
   border-inline-start: 3px solid var(--link);
 }
-
 .fundamentals-reading li + li {
   margin-block-start: 10px;
 }
-
 .fundamentals-reading-return {
   margin-block: 20px;
 }
-
 .fundamentals-reading-return summary {
   padding-block: 12px;
   color: var(--link);
