@@ -55,6 +55,7 @@ export function QualificationLessonSlides({
     leave,
   } = useQualificationSlideController(route, unit, canonical, locale, requestedStep);
 
+  const retryRefresh = saved.view.status === 'ready' ? saved.view.retryRefresh : undefined;
   const retryLoad =
     saved.view.status === 'load-error' || completion.retryLoad
       ? () => {
@@ -82,9 +83,9 @@ export function QualificationLessonSlides({
       error={
         saved.view.status === 'save-error'
           ? t(saved.view.conflict ? 'progressStorageConflictTitle' : 'studySaveFailed')
-          : undefined
+          : retryRefresh && t('progressCloudLoadFailed')
       }
-      onRetry={saved.view.status === 'save-error' && !saved.view.conflict ? retrySave : undefined}
+      onRetry={saved.view.status === 'save-error' && !saved.view.conflict ? retrySave : retryRefresh}
       previousHref={previous ? href(previous.id) : undefined}
       onPrevious={previous ? () => moveTo(previous.id) : undefined}
       onNext={

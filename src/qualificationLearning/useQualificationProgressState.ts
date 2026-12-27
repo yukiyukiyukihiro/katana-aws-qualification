@@ -7,6 +7,7 @@ import { useQualificationProgressMutations } from './useQualificationProgressMut
 import {
   shouldApplyQualificationRecordRefresh,
   useQualificationProgressRefresh,
+  withRefreshRetry,
 } from './useQualificationProgressRefresh';
 
 export type {
@@ -45,9 +46,9 @@ export function useQualificationProgress(
     active,
     busy,
     (record, run) => {
+      if (!record) return setView((previous) => withRefreshRetry(previous));
       const currentRevision = 'revision' in current.current ? current.current.revision : 0;
       if (
-        !record ||
         !shouldApplyQualificationRecordRefresh(
           active.current,
           run,
@@ -67,7 +68,7 @@ export function useQualificationProgress(
       });
       setRefreshVersion((value) => value + 1);
     },
-    () => setView({ status: 'load-error' }),
+    (retry) => setView((previous) => withRefreshRetry(previous, retry)),
   );
 
   useEffect(() => {

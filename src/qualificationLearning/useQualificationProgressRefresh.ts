@@ -1,5 +1,9 @@
 import { useEffect, useRef } from 'react';
-import type { QualificationRecord, QualificationRepository } from './qualificationProgressTypes';
+import type {
+  QualificationProgressView,
+  QualificationRecord,
+  QualificationRepository,
+} from './qualificationProgressTypes';
 
 export function shouldApplyQualificationRefresh(
   activeRun: number,
@@ -34,13 +38,20 @@ export function shouldContinueQualificationRefresh(activeRun: number, currentRun
   return activeRun === currentRun;
 }
 
+export function withRefreshRetry(
+  view: QualificationProgressView,
+  retryRefresh?: () => void,
+): QualificationProgressView {
+  return view.status === 'ready' ? { ...view, retryRefresh } : view;
+}
+
 export function useQualificationProgressRefresh(
   repository: QualificationRepository | null,
   canRefresh: () => boolean,
   active: { current: number },
   busy: { current: boolean },
   onLoaded: (record: QualificationRecord | undefined, run: number) => void,
-  onLoadError: () => void,
+  onLoadError: (retry: () => void) => void,
 ) {
   const latest = useRef({ repository, canRefresh, onLoaded, onLoadError });
   const loading = useRef(false);
@@ -66,7 +77,7 @@ export function useQualificationProgressRefresh(
         })
         .catch(() => {
           if (!busy.current && shouldApplyQualificationRefresh(active.current, run, source.canRefresh))
-            source.onLoadError();
+            source.onLoadError(refresh);
         })
         .finally(() => {
           loading.current = false;

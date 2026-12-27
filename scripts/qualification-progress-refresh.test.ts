@@ -5,6 +5,7 @@ import {
   shouldContinueQualificationRefresh,
   shouldQueueQualificationRefresh,
   shouldStartQualificationRefresh,
+  withRefreshRetry,
 } from '../src/qualificationLearning/useQualificationProgressRefresh';
 
 describe('qualification progress refresh guard', () => {
@@ -40,4 +41,15 @@ describe('qualification progress refresh guard', () => {
     expect(shouldContinueQualificationRefresh(3, 3)).toBe(true);
     expect(shouldContinueQualificationRefresh(4, 3)).toBe(false);
   });
+});
+
+test('a failed refresh keeps the current lesson visible and does not replace in-flight saves', () => {
+  const progress = { stepId: 'intro', responses: {} };
+  const current = { status: 'ready', revision: 8, progress } as const;
+  const retry = () => {};
+  const next = withRefreshRetry(current, retry);
+  expect(next).toEqual({ ...current, retryRefresh: retry });
+  expect(withRefreshRetry(next)).toEqual(current);
+  const saving = { ...current, status: 'saving' } as const;
+  expect(withRefreshRetry(saving, retry)).toBe(saving);
 });
