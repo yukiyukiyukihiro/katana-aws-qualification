@@ -13,6 +13,7 @@ import {
 } from './ast.ts';
 import { environmentKey } from './calls.ts';
 import { technicalIdentifier } from './computed.ts';
+import { splitObjectPath } from './object-path.ts';
 
 type Recur = (node: Ast | undefined, path: Path) => Origin[];
 
@@ -48,14 +49,9 @@ export function objectValues(
   recur: Recur,
   resolveScalarProperty = false,
 ): Origin[] {
-  let [head, ...rest] = path;
-  const excluded = new Set<string>();
-  while (head && typeof head !== 'string') {
-    if (head.kind !== 'object-rest') return [];
-    for (const field of head.excluded) excluded.add(field);
-    [head, ...rest] = rest;
-  }
-  if (!head) return [];
+  const objectPath = splitObjectPath(path);
+  if (!objectPath) return [];
+  const { head, rest, excluded } = objectPath;
   return nodes(node.properties).flatMap((member) => {
     if (member.type === 'SpreadElement') return recur(ast(member.arguments), path);
     const memberKey = property(ast(member.key)) || name(member);

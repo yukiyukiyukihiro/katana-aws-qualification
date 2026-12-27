@@ -1,8 +1,9 @@
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
-import { contentPayloadHash, updateContentPayloadManifest } from './content-translation-provenance';
+import { contentPayloadHash } from './content-translation-provenance';
 import { fundamentalsNarrativeJobs } from './fundamentals-narrative-jobs';
 import { applyNarrativeUnit, narrativeHash } from './fundamentals-translation-data';
+import { writeManifestValue, writePayloadManifest } from './materialize-natural-manifest';
 import { readLessonReview } from './natural-lesson-review';
 import { type NaturalNarrativeRecord, narrativeLocales } from './natural-narrative-translation';
 import { readLessonTranslation } from './project-lesson-translation';
@@ -38,24 +39,6 @@ for (const { path, data, units } of await fundamentalsNarrativeJobs()) {
     const output = join(root, path);
     await mkdir(dirname(output), { recursive: true });
     await writeFile(output, `${JSON.stringify(result, null, 2)}\n`);
-    const payloadManifestPath = join(root, 'payload-manifest.json');
-    let payloadManifest: Record<string, string> = {};
-    try {
-      payloadManifest = JSON.parse(await readFile(payloadManifestPath, 'utf8'));
-    } catch (error) {
-      if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error;
-    }
-    await writeFile(
-      payloadManifestPath,
-      `${JSON.stringify(updateContentPayloadManifest(payloadManifest, path, result), null, 2)}\n`,
-    );
-    const manifestPath = join(root, 'natural-manifest.json');
-    let manifest = {};
-    try {
-      manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
-    } catch (error) {
-      if (!(error instanceof Error && 'code' in error && error.code === 'ENOENT')) throw error;
-    }
     const provenance = {
       sourceHash: narrativeHash(data),
       payloadHash: contentPayloadHash(result),
@@ -67,7 +50,8 @@ for (const { path, data, units } of await fundamentalsNarrativeJobs()) {
         review: reviews[index],
       })),
     };
-    await writeFile(manifestPath, `${JSON.stringify({ ...manifest, [path]: provenance }, null, 2)}\n`);
+    await writePayloadManifest(root, path, result);
+    await writeManifestValue(root, 'natural-manifest.json', path, provenance);
   }
   completed++;
 }

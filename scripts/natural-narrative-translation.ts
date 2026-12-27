@@ -7,6 +7,7 @@ import { assertLessonNarrativeAlignment, type NarrativeUnit } from './fundamenta
 import { narrativeFieldKeys } from './narrative-field-keys';
 import { runNaturalTranslationAgent } from './natural-translation-agent';
 import { targetLocalesFor } from './natural-translation-schema';
+import { hasCachedWork, partitionWork } from './natural-work-partition';
 
 export const narrativeRoot = 'output/question-quality/ai/narrative';
 export const narrativeLocales = targetLocalesFor('ja');
@@ -39,9 +40,8 @@ export function validateNarrative(unit: NarrativeUnit, record: NaturalNarrativeR
   }
 }
 export const readNarrative = async (unit: NarrativeUnit) => {
-  const record: NaturalNarrativeRecord = JSON.parse(
-    await readFile(join(narrativeRoot, 'cache', `${unit.hash}.json`), 'utf8'),
-  );
+  const source = await readFile(join(narrativeRoot, 'cache', `${unit.hash}.json`), 'utf8');
+  const record: NaturalNarrativeRecord = JSON.parse(source);
   validateNarrative(unit, record);
   return record;
 };
@@ -55,20 +55,20 @@ export async function generateNaturalNarratives() {
   await mkdir(join(narrativeRoot, 'cache'), { recursive: true });
   const jobs = await fundamentalsNarrativeJobs();
   const unique = new Map(jobs.flatMap(({ units }) => units.map(({ source }) => [source.hash, source])));
+  const shardCount = Number(process.env.NATURAL_NARRATIVE_SHARDS ?? 1);
+  const shardIndex = Number(process.env.NATURAL_NARRATIVE_SHARD ?? 0);
+  const assigned = partitionWork([...unique.values()], shardCount, shardIndex, (unit) => unit.hash);
   let completed = 0;
   let generated = 0;
   let stopping = false;
   process.on('SIGINT', () => {
     stopping = true;
   });
-  for (const unit of unique.values()) {
+  for (const unit of assigned) {
     if (stopping) return;
-    try {
-      await readNarrative(unit);
+    if (await hasCachedWork(() => readNarrative(unit))) {
       completed++;
       continue;
-    } catch {
-      /* キャッシュは必ず再検証し、欠損・旧版を再生成する。 */
     }
     if (generated >= Number(process.env.NATURAL_NARRATIVE_LIMIT ?? Infinity)) break;
     let failure: unknown;
@@ -121,7 +121,7 @@ export async function generateNaturalNarratives() {
         completed++;
         generated++;
         failure = undefined;
-        console.log(`Natural lesson translation ${completed}/${unique.size}; nine locales`);
+        console.log(`Natural lesson translation ${completed}/${assigned.length}; nine locales`);
         break;
       } catch (error) {
         failure = error;
