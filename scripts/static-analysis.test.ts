@@ -27,6 +27,27 @@ function run(directory: string, ...command: string[]) {
   return { exitCode, output: stdout.toString() + stderr.toString() };
 }
 
+test('the serverless entry point resolves application types from an external build directory', async () => {
+  await withFixture(async (directory) => {
+    const config = {
+      extends: join(root, 'tsconfig.json'),
+      compilerOptions: {
+        rootDir: root,
+        outDir: join(directory, 'output'),
+        noEmit: false,
+        rewriteRelativeImportExtensions: true,
+      },
+      files: [join(root, 'api/aws-announcements.ts')],
+      include: [],
+      exclude: [],
+    };
+    await Bun.write(join(directory, 'tsconfig.json'), JSON.stringify(config));
+    const result = run(directory, 'tsc', '--project', 'tsconfig.json');
+    expect(result.exitCode, result.output).toBe(0);
+    expect(await Bun.file(join(directory, 'output/api/aws-announcements.js')).exists()).toBe(true);
+  });
+});
+
 test('Biome accepts the 150th line and rejects the 151st line', async () => {
   await withFixture(async (directory) => {
     await Bun.write(join(directory, 'biome.json'), Bun.file(join(root, 'biome.json')));
