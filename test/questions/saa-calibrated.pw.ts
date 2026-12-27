@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import type { Question } from '../../src/questions';
+import { localePath, locales } from '../../src/locales';
+import { messages } from '../../src/messages';
+import { isCorrectAnswer, parseQuestions, type Question, questionKey } from '../../src/questions';
 import { saaExamQuestionIds } from '../../src/saaExamQuestionIds';
 import { openExam } from '../progress/course';
 import { allowGuestStorage, examKey } from '../progress/guest-exam.helpers';
@@ -67,3 +69,48 @@ test('an existing exam can resume and grade a question now assigned to advanced 
   await page.getByRole('dialog').getByRole('button', { name: '提出する', exact: true }).click();
   await expect(page.locator('.exam-score')).toHaveText('1問中 1問正解');
 });
+
+for (const locale of locales.filter((value) => value !== 'ja')) {
+  test(`SAA ${locale} resumes archived questions and grades with the original answers`, async ({
+    page,
+  }) => {
+    const bank = (file: string) =>
+      parseQuestions(
+        JSON.parse(readFileSync(`public/translations/${locale}/courses/saa-c03/${file}.json`, 'utf8')),
+      );
+    const current = new Map(bank('mock-questions').map((q) => [q.id, q]));
+    const changed = bank('archive-2026-12-23-content').filter((old) => {
+      const latest = current.get(old.id);
+      if (!latest) throw new Error(`Missing question ${old.id}`);
+      return !isCorrectAnswer(latest, old.correct);
+    });
+    expect(changed).toHaveLength(9);
+    const order = changed.map(questionKey);
+    const responses = Object.fromEntries(
+      changed.map((q) => [questionKey(q), { selected: q.correct, flagged: false, durationMs: 1200 }]),
+    );
+    await page.evaluate(
+      ({ examKey, order, responses }) => {
+        localStorage.setItem(
+          examKey,
+          JSON.stringify({
+            id: crypto.randomUUID(),
+            deadline: Date.now() + 3600000,
+            order,
+            responses,
+            position: 0,
+          }),
+        );
+      },
+      { examKey, order, responses },
+    );
+    await page.goto(`${localePath(locale, 'study/saa-c03')}?mode=exam`);
+    await expect(page.locator('.prompt')).toHaveText(changed[0].prompt);
+    const copy = messages[locale];
+    await page.getByRole('button', { name: copy.submitExam, exact: true }).click();
+    await page.getByRole('dialog').getByRole('button', { name: copy.submit, exact: true }).click();
+    await expect(page.locator('.exam-score')).toHaveText(
+      copy.score.replace('{total}', '9').replace('{correct}', '9'),
+    );
+  });
+}

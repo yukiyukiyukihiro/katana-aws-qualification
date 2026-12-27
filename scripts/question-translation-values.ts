@@ -27,6 +27,7 @@ export function checkTranslatedValues(ja: Question, q: Question, locale: Locale)
   const label = `${q.id} ${locale}`;
   assert.equal(ja.id, q.id, label);
   checkValues(ja.prompt, q.prompt, `${label} 設問`);
+  assert(ja.learning && q.learning, `${label} 総合解説がありません`);
   checkValues(ja.learning.reason, q.learning.reason, `${label} 総合解説`);
   for (const [i, choice] of q.choices.entries()) {
     const src = ja.choices[i];

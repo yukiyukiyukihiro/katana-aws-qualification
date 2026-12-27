@@ -1,6 +1,6 @@
 import type { Locale } from './locales';
 import { questionPayloadHash, verifyQuestionPayloads } from './questionPayloadIntegrity';
-import { loadPublishedQuestionContent } from './questionPublication';
+import { loadPublishedQuestionContent, type QuestionFetcher } from './questionPublication';
 import { sourceLocaleOf } from './questionSourceLocale';
 import { parseQuestions, type Question } from './questions';
 import { questionTranslationSource } from './questionTranslationSource';
@@ -54,7 +54,7 @@ export function validateQuestionTranslation(canonical: Question[], translated: u
   }));
 }
 
-async function loadQuestionFile(filename: string, fetcher: typeof fetch): Promise<unknown> {
+async function loadQuestionFile(filename: string, fetcher: QuestionFetcher): Promise<unknown> {
   const response = await fetcher(`/${filename}`, { cache: 'no-cache' });
   if (!response.ok) throw new Error('loadQuestionError');
   return response.json();
@@ -73,7 +73,7 @@ export type LoadedQuestionBank = {
 export async function loadQuestionBank(
   filename: string,
   locale: Locale = 'ja',
-  fetcher: typeof fetch = fetch,
+  fetcher: QuestionFetcher = fetch,
 ): Promise<LoadedQuestionBank> {
   const source = await loadQuestionFile(filename, fetcher);
   const canonical = parseQuestions(source);
@@ -112,7 +112,7 @@ export async function loadQuestionBank(
 export async function loadQuestions(
   filename: string,
   locale: Locale = 'ja',
-  fetcher: typeof fetch = fetch,
+  fetcher: QuestionFetcher = fetch,
 ): Promise<Question[]> {
   return (await loadQuestionBank(filename, locale, fetcher)).questions;
 }
