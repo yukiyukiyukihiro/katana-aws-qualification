@@ -8,6 +8,8 @@ on:
       - 'test/data/**'
       - 'supabase/migrations/**'
       - 'scripts/*progress*'
+      - 'scripts/fundamentals-controller-layout.unit.tsx'
+      - 'vite.config.ts'
       - 'scripts/run-current-retirement-browser.ts'
       - 'scripts/render-question-index.ts'
       - 'package.json'

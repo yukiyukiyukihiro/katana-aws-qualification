@@ -1,9 +1,11 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import { type Browser, chromium } from '@playwright/test';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { LessonSlideShell } from '../src/fundamentals/learner/LessonSlideShell';
+import { preprocessCSS, resolveConfig } from 'vite';
 import type { LessonStep } from '../src/fundamentals/delivery/slideTypes';
+import { LessonSlideShell } from '../src/fundamentals/learner/LessonSlideShell';
 
 let browser: Browser;
 beforeAll(async () => {
@@ -12,13 +14,17 @@ beforeAll(async () => {
 afterAll(async () => {
   await browser?.close();
 });
-const css = [
+const styleEntries = [
   'src/style.css',
   'src/fundamentals/learner/learner.css',
   'src/fundamentals/learner/learner-responsive.css',
-]
-  .map((path) => readFileSync(path, 'utf8'))
-  .join('\n');
+];
+// setContent の文書には相対 URL の基準がないため、配信時と同じ Vite で @import を解決する。
+const config = await resolveConfig({}, 'build');
+const styles = await Promise.all(
+  styleEntries.map((path) => preprocessCSS(readFileSync(path, 'utf8'), resolve(path), config)),
+);
+const css = styles.map((style) => style.code).join('\n');
 const step: LessonStep = {
   id: 'layout-unit',
   kind: 'reading',
