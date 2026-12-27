@@ -37,7 +37,7 @@ export async function acceptTermsIfNeeded(page: Page) {
       { timeout: 5_000 },
     )
     .toMatch(/^(required|accepted)$/);
-  if (await agree.isVisible().catch(() => false)) {
+  if (await agree.isVisible()) {
     await agree.click();
     await expect(terms).toBeHidden();
   }

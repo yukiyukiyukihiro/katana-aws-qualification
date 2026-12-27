@@ -9,6 +9,7 @@ import { ProgressConsent } from '../progress/ProgressConsent';
 import { AppliedReflectionSlide } from './AppliedReflectionSlide';
 import { AppliedSectionContent } from './AppliedSectionContent';
 import { appliedIndexPage, appliedSlideHref } from './routes';
+import { SlideAccountStatus } from './SlideAccountStatus';
 import { appliedCaseShortTitle } from './serviceCatalog';
 import { appliedReflection, appliedSlideCopy } from './slideContent';
 import { appliedSlideKey } from './slideRecord';
@@ -24,15 +25,9 @@ type SlideProps = {
 
 export function AppliedCaseSlides(props: SlideProps) {
   const { state } = useAccount();
-  const { t } = usePreferences();
   if (state.status === 'error' || state.status === 'loading') {
     return (
-      <main className="shell progress-status layout-stack" id="main">
-        <p role={state.status === 'error' ? 'alert' : 'status'}>
-          {t(state.status === 'error' ? 'progressAuthFailed' : 'progressAuthLoading')}
-        </p>
-        <a href={props.articleHref}>{appliedSlideCopy(props.locale).article}</a>
-      </main>
+      <SlideAccountStatus status={state.status} articleHref={props.articleHref} locale={props.locale} />
     );
   }
   const accountId = state.account?.id;

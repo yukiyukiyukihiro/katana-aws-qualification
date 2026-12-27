@@ -1,18 +1,7 @@
 import { expect, test } from 'bun:test';
 import { createMemberLessonRepository } from '../src/fundamentals/state/memberRepository';
 import { emptyLessonSnapshot, lessonAsset, lessonSessionId } from './fundamentals-state-fixture';
-
-function client(values: unknown[]) {
-  const calls: { args: Record<string, unknown>; name: string }[] = [];
-  return {
-    calls,
-    rpc: async <T>(name: string, args: Record<string, unknown>) => {
-      calls.push({ name, args });
-      return values.shift() as T;
-    },
-    select: async <T>() => [] as T,
-  };
-}
+import { memberRpcClient } from './test-helpers';
 
 test('resolves the retained draft before loading the same member session', async () => {
   const requiredCount = lessonAsset.steps.filter((step) => step.kind !== 'final').length;
@@ -43,7 +32,7 @@ test('resolves the retained draft before loading the same member session', async
       revision: 0,
     },
   ];
-  const transport = client([
+  const transport = memberRpcClient([
     0,
     {
       status: 'ready',

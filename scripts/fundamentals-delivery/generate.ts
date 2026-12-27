@@ -47,7 +47,7 @@ export async function generateDelivery(mode: '--check' | '--write') {
     if (mode === '--write') {
       await mkdir(dirname(path), { recursive: true });
       await writeFile(path, value);
-    } else if ((await readFile(path, 'utf8').catch(() => '')) !== value) {
+    } else if ((await readFile(path, 'utf8')) !== value) {
       throw new Error(`Generated delivery artifact is stale: ${path}`);
     }
   }

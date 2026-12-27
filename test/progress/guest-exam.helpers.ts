@@ -11,7 +11,7 @@ export async function allowGuestStorage(page: Page) {
   await page.goto(study.toString());
   await acceptTermsIfNeeded(page);
   const storage = page.getByLabel('ゲストの学習記録をこの端末に保存する');
-  if (!(await storage.isVisible().catch(() => false))) {
+  if (!(await storage.isVisible())) {
     await page.goto(study.toString());
     await acceptTermsIfNeeded(page);
   }
@@ -40,7 +40,7 @@ export async function startCustomExam(page: Page, count: number) {
 
 export async function startOrResumeStudy(page: Page) {
   const start = page.getByRole('button', { name: '学習を始める', exact: true });
-  if (await start.isVisible().catch(() => false)) {
+  if (await start.isVisible()) {
     await start.click();
   } else {
     await page.getByRole('button', { name: '次の問題へ', exact: true }).click();

@@ -5,26 +5,18 @@ import { createProgressStore } from '../src/progress';
 import { guestProgressConsentKey, setGuestProgressConsent } from '../src/progress/guest';
 import { parseStoredProfile } from '../src/progress/profileCodec';
 import { saveProfile } from '../src/roadmapProfile';
-
-function storage() {
-  const values = new Map<string, string>();
-  return {
-    getItem: (key: string) => values.get(key) ?? null,
-    removeItem: (key: string) => void values.delete(key),
-    setItem: (key: string, value: string) => void values.set(key, value),
-  };
-}
+import { memoryStorage } from './test-helpers';
 
 test('a captured roadmap store rejects a save after its owner is replaced', async () => {
   const first = createProgressStore({
     isCurrent: () => true,
     owner: { generation: 1, kind: 'guest' },
-    storage: storage(),
+    storage: memoryStorage(),
   });
   const second = createProgressStore({
     isCurrent: () => true,
     owner: { generation: 2, kind: 'guest' },
-    storage: storage(),
+    storage: memoryStorage(),
   });
   await Promise.all([first.initialize(), second.initialize()]);
   setActiveProgressStore(first);

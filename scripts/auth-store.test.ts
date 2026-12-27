@@ -90,7 +90,7 @@ test('verification failure publishes an error state and notifies subscribers', a
     notifications += 1;
   });
   const stop = store.start();
-  await failed.catch(() => {});
+  await expect(failed).rejects.toThrow('verification failed');
   await Bun.sleep(0);
   expect(store.getSnapshot()).toEqual({ status: 'error', account: null });
   expect(notifications).toBeGreaterThanOrEqual(2);

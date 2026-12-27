@@ -1,23 +1,10 @@
 import { expect, test } from 'bun:test';
 import { guestProgressConsentKey } from '../src/progress/guest';
 import { qualificationTransferItems } from '../src/qualificationLearning/qualificationTransferKeys';
-
-function storage(initial: Record<string, string>): Storage {
-  const values = new Map(Object.entries(initial));
-  return {
-    get length() {
-      return values.size;
-    },
-    key: (index) => [...values.keys()][index] ?? null,
-    getItem: (key) => values.get(key) ?? null,
-    setItem: (key, value) => void values.set(key, value),
-    removeItem: (key) => void values.delete(key),
-    clear: () => values.clear(),
-  };
-}
+import { memoryStorage } from './test-helpers';
 
 test('guest qualification records are listed only with consent and with localized titles', () => {
-  const disk = storage({ 'katana.qualification-progress.v1.saa-c03.secure-architecture': '{}' });
+  const disk = memoryStorage({ 'katana.qualification-progress.v1.saa-c03.secure-architecture': '{}' });
   expect(qualificationTransferItems(disk, 'ja').items).toEqual([]);
   disk.setItem(guestProgressConsentKey, 'granted');
   const result = qualificationTransferItems(disk, 'ja');
@@ -33,7 +20,7 @@ test('guest qualification records are listed only with consent and with localize
 });
 
 test('unknown qualification records are retained and reported instead of silently imported', () => {
-  const disk = storage({
+  const disk = memoryStorage({
     [guestProgressConsentKey]: 'granted',
     'katana.qualification-progress.v1.missing.unit': '{}',
   });

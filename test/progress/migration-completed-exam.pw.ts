@@ -12,7 +12,7 @@ async function importSource(page: Parameters<typeof setRealSession>[0]) {
   const terms = page.locator('main section[aria-labelledby="terms-required"]');
   const heading = page.getByRole('heading', { name: '端末の記録を引き継ぐ' });
   await expect.poll(async () => (await terms.count()) > 0 || (await heading.count()) > 0).toBe(true);
-  if (await terms.isVisible().catch(() => false)) {
+  if (await terms.isVisible()) {
     await terms.getByRole('button', { name: '規約に同意して開始' }).click();
     await expect(terms).toBeHidden();
   }
