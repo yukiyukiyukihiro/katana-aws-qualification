@@ -1,0 +1,9 @@
+node_modules/
+dist/
+test-results/
+.vercel/
+.env
+.env.local
+.env.*.local
+.codex/
+supabase/.temp/
