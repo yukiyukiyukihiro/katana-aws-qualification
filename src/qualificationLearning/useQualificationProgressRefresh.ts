@@ -40,11 +40,12 @@ export function useQualificationProgressRefresh(
   active: { current: number },
   busy: { current: boolean },
   onLoaded: (record: QualificationRecord | undefined, run: number) => void,
+  onLoadError: () => void,
 ) {
-  const latest = useRef({ repository, canRefresh, onLoaded });
+  const latest = useRef({ repository, canRefresh, onLoaded, onLoadError });
   const loading = useRef(false);
   const queued = useRef(false);
-  latest.current = { repository, canRefresh, onLoaded };
+  latest.current = { repository, canRefresh, onLoaded, onLoadError };
   useEffect(() => {
     const refresh = () => {
       const source = latest.current;
@@ -63,7 +64,10 @@ export function useQualificationProgressRefresh(
           if (shouldApplyQualificationRefresh(active.current, run, source.canRefresh))
             source.onLoaded(record, run);
         })
-        .catch(() => undefined)
+        .catch(() => {
+          if (!busy.current && shouldApplyQualificationRefresh(active.current, run, source.canRefresh))
+            source.onLoadError();
+        })
         .finally(() => {
           loading.current = false;
           if (!shouldContinueQualificationRefresh(active.current, run)) {

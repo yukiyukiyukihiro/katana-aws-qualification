@@ -36,7 +36,7 @@ async function request(
     headers: { Authorization: `Bearer ${credential}`, 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
   });
-  return { body: await response.json().catch(() => null), status: response.status };
+  return { body: await response.json(), status: response.status };
 }
 
 function result(body: Json | null) {

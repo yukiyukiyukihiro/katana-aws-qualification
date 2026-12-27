@@ -133,10 +133,11 @@ export function useCalendarConnections(accountId: string, enabled: boolean) {
       if (signal.aborted) return;
       const succeeded = result.status === 'disconnected' || result.status === 'forgotten';
       if (succeeded || result.status === 'stale-connection') {
-        const latest = await client.availability(signal).catch(() => undefined);
+        setProviders(undefined);
+        const latest = await client.availability(signal);
         if (signal.aborted) return;
         if (Array.isArray(latest)) setProviders(latest);
-        else if (succeeded) setProviders(undefined);
+        else return setChoice({ status: 'failed', provider, reason: latest.status });
       }
       setChoice({ status: 'failed', provider, reason: result.status });
     } catch {

@@ -112,6 +112,11 @@ test('retry preserves its save error when the generation refresh also fails', as
   const store = memberStore(client);
   await store.initialize();
   await expect(store.appendAttempt('saa-c03', memberAttempt)).rejects.toThrow('offline');
-  await expect(store.retryPending()).rejects.toThrow('reset');
+  const retry = store.retryPending();
+  await expect(retry).rejects.toThrow('reset');
+  await expect(retry).rejects.toMatchObject({
+    cause: expect.objectContaining({ code: 'PT409' }),
+    errors: [expect.any(Error), expect.objectContaining({ message: 'generation unavailable' })],
+  });
   expect(store.getSnapshot().error).toBe('save');
 });

@@ -1,6 +1,9 @@
 import { Temporal } from 'temporal-polyfill';
 import { isPlainDate } from '../milestones/dates';
+import { CalendarExportError } from './calendarExportError';
 import type { PlannedActivity } from './planSchedule';
+
+export { CalendarExportError, type CalendarExportFailure } from './calendarExportError';
 
 export type CalendarMode = { kind: 'all-day' } | { kind: 'timed'; time: string; timeZone: string };
 
@@ -12,14 +15,6 @@ export type CalendarPreviewInput = {
   selected: ReadonlySet<string>;
   mode: CalendarMode;
 };
-
-export type CalendarExportFailure = 'selection' | 'date' | 'time' | 'overlap';
-
-export class CalendarExportError extends Error {
-  constructor(readonly cause: CalendarExportFailure) {
-    super(`Invalid calendar export: ${cause}`);
-  }
-}
 
 export function calendarDate(value: string) {
   if (!isPlainDate(value)) throw new CalendarExportError('date');
