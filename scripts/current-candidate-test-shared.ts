@@ -75,16 +75,15 @@ export async function rpc<T>(name: string, args: Record<string, unknown>, subjec
     body: args,
   });
   if (!response.ok) {
-    const body: unknown = await response
-      .clone()
-      .json()
-      .catch(() => null);
+    const text = await response.text();
+    const isJson = response.headers.get('content-type')?.includes('json');
+    const body: unknown = isJson ? JSON.parse(text) : null;
     const code =
       body && typeof body === 'object' && 'code' in body && typeof body.code === 'string'
         ? body.code
         : null;
     const error = new ProgressApiError(response.status, code);
-    error.message = `${name}: ${response.status} ${await response.text()}`;
+    error.message = `${name}: ${response.status} ${text}`;
     throw error;
   }
   return (await response.json()) as T;

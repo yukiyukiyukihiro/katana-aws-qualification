@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { readSqlManifest } from '../test/data/sql-manifest.ts';
+
 import {
   startCandidateDatabase,
   stopCandidateDatabase,
@@ -12,12 +14,7 @@ try {
     '202612050007_fundamentals_progress_cutover_guard.sql',
     '202612050008_fundamentals_progress_retirement.sql',
   ]);
-  psqlAsDatabaseOwner(
-    readFileSync(
-      resolve(import.meta.dir, '../test/data/verify-fundamentals-progress-cutover-guard.sql'),
-      'utf8',
-    ),
-  );
+  psqlAsDatabaseOwner(readSqlManifest('verify-fundamentals-progress-cutover-guard.sql'));
   psqlAsDatabaseOwner(
     readFileSync(
       resolve(import.meta.dir, '../test/data/verify-fundamentals-progress-retirement.sql'),
