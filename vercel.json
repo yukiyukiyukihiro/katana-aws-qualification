@@ -1,9 +1,9 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "vite",
-  "buildCommand": "node --version && bunx bun@1.5.0 run check",
+  "buildCommand": "node --version && npm exec --yes --package=bun@1.5.0 -- bun run check",
   "outputDirectory": "dist",
-  "installCommand": "bunx bun@1.5.0 install --frozen-lockfile",
+  "installCommand": "npm exec --yes --package=bun@1.5.0 -- bun install --frozen-lockfile",
   "trailingSlash": true,
   "routes": [
     {
