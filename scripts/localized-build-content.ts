@@ -6,6 +6,7 @@ import { isPrivateLessonPage, lessonPageAt } from '../src/fundamentals/delivery/
 import { imageSlot } from '../src/images/catalog.ts';
 import type { Locale } from '../src/locales';
 import { localePath } from '../src/locales.ts';
+import type { Message } from '../src/messages.ts';
 
 type StaticLessonContent = {
   title: string;
@@ -119,7 +120,17 @@ export async function localizedBuildContent(locale: Locale) {
     },
     descriptionFor(page: string) {
       const id = page.split('/')[1];
-      return page.startsWith('certifications/') ? site.guides[id]?.scope : undefined;
+      if (page.startsWith('certifications/')) return site.guides[id]?.scope;
+      if (page.startsWith('study/')) return site.certifications[id]?.focus;
+      return undefined;
     },
   };
+}
+
+export function descriptionFor(entry: string, dictionary: Record<Message, string>, localized?: string) {
+  if (localized) return localized;
+  if (entry === 'announcements') return dictionary.announcementsDescription;
+  if (entry === 'glossary') return dictionary.glossaryIntro;
+  if (entry === 'certifications/overview') return dictionary.certOverviewDescription;
+  return dictionary.landingDescription;
 }

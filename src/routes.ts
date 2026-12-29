@@ -31,8 +31,25 @@ const gatedAppliedPages = new Set([
   ...appliedStudyPages.filter((page) => page !== appliedIndexPage),
   ...serviceLessonPages,
 ]);
+// モード付きの学習・模試URLを維持し、同じ資格解説を表示する入口だけを統合する。
+const certificationIds = new Set(certifications.map(({ id }) => id));
+export const courseOverviews = studyCourses.map(({ id }) => ({
+  id,
+  page: certificationIds.has(id) ? `certifications/${id}` : `study/${id}`,
+}));
+const overviewAliases = new Map<string, string>(
+  courseOverviews
+    .filter(({ page }) => page.startsWith('certifications/'))
+    .map(({ id, page }) => [`study/${id}`, page] as const),
+);
+
+export function canonicalPage(page: string) {
+  return overviewAliases.get(page) ?? page;
+}
+
 export const searchIndexablePages = publishedPages.filter(
   (page) =>
+    !overviewAliases.has(page) &&
     !publicLessonPageNames.includes(page) &&
     !qualificationLearningPages.includes(page) &&
     !['study/questions', 'study/exams', 'assessment'].includes(page) &&

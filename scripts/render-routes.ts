@@ -3,17 +3,19 @@ import { join } from 'node:path';
 import { awsAnnouncementLink } from '../src/announcements/awsSource.ts';
 import { appliedArticleForSlides, appliedPageMetadata } from '../src/applied/routes.ts';
 import { localePath, locales } from '../src/locales.ts';
-import { type Message, messages } from '../src/messages.ts';
+import { messages } from '../src/messages.ts';
 import { qualificationLearningRoute } from '../src/qualificationLearning/routes.ts';
 import {
   accountTitle,
+  canonicalPage,
   privateLessonPages,
   publishedLocalesFor,
   publishedPages,
   searchIndexablePages,
 } from '../src/routes.ts';
-import { localizedBuildContent } from './localized-build-content.ts';
+import { descriptionFor, localizedBuildContent } from './localized-build-content.ts';
 import { indexTitles } from './search-page-titles.ts';
+import { sitemapEntry } from './sitemap-entry.ts';
 import { staticTermsMarkup } from './static-terms.ts';
 
 const origin = 'https://kaq.katana-projects.org';
@@ -27,21 +29,15 @@ function escapeHtml(value: string) {
     .replaceAll('>', '&gt;')
     .replaceAll('"', '&quot;');
 }
-function descriptionFor(entry: string, dictionary: Record<Message, string>, localized?: string) {
-  if (localized) return localized;
-  if (entry === 'announcements') return dictionary.announcementsDescription;
-  if (entry === 'glossary') return dictionary.glossaryIntro;
-  if (entry === 'certifications/overview') return dictionary.certOverviewDescription;
-  return dictionary.landingDescription;
-}
 for (const locale of locales) {
   const dictionary = messages[locale];
   const content = await localizedBuildContent(locale);
   for (const entry of publishedPages) {
-    const supported = publishedLocalesFor(entry);
+    const canonical = canonicalPage(entry);
+    const supported = publishedLocalesFor(canonical);
     if (!supported.includes(locale)) continue;
     const path = localePath(locale, entry);
-    const indexable = indexablePages.has(entry);
+    const indexable = indexablePages.has(canonical);
     const lesson = await content.lessonFor(entry);
     const applied = appliedPageMetadata(locale, entry);
     const qualification = qualificationLearningRoute(locale, entry);
@@ -52,7 +48,7 @@ for (const locale of locales) {
     const alternateLinks = (indexable ? [...supported, 'x-default'] : [])
       .map(
         (alternate) =>
-          `<link rel="alternate" hreflang="${alternate}" href="${origin}${localePath(alternate === 'x-default' ? 'en' : alternate, entry)}">`,
+          `<link rel="alternate" hreflang="${alternate}" href="${origin}${localePath(alternate === 'x-default' ? 'en' : alternate, canonical)}">`,
       )
       .join('\n');
     const description = escapeHtml(
@@ -62,7 +58,7 @@ for (const locale of locales) {
         lesson?.description ??
           applied?.description ??
           qualification?.description ??
-          content.descriptionFor(entry),
+          content.descriptionFor(canonical),
       ),
     );
     const staticBody =
@@ -86,14 +82,14 @@ for (const locale of locales) {
       .replace(
         /<link rel="canonical" href="[^"]*">/,
         indexable
-          ? `<link rel="canonical" href="${origin}${path}">\n${alternateLinks}`
+          ? `<link rel="canonical" href="${origin}${localePath(locale, canonical)}">\n${alternateLinks}`
           : '<meta name="robots" content="noindex, follow">',
       )
       .replace('<div id="root"></div>', `<div id="root">${staticBody}</div>`);
     const directory = join('dist', path);
     await mkdir(directory, { recursive: true });
     await writeFile(join(directory, 'index.html'), html);
-    if (indexable) published.push(origin + path);
+    if (indexable && canonical === entry) published.push(sitemapEntry(origin + path, entry));
   }
 }
 for (const locale of locales) {
@@ -146,5 +142,5 @@ for (const locale of locales) {
 }
 await writeFile(
   'dist/sitemap.xml',
-  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${published.map((url) => `  <url><loc>${url}</loc></url>`).join('\n')}\n</urlset>\n`,
+  `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${published.join('\n')}\n</urlset>\n`,
 );

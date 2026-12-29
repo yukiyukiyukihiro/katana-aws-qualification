@@ -1,6 +1,7 @@
 @media (max-width: 760px) {
   .landing-hero-grid,
   .landing-concept,
+  .landing-glossary-example,
   .landing-value-grid,
   .landing .entry-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -10,7 +11,8 @@
     display: none;
   }
 
-  .landing-concept {
+  .landing-concept,
+  .landing-glossary-example {
     gap: 1.5rem;
   }
 
