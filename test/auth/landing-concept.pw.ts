@@ -21,5 +21,12 @@ for (const locale of locales) {
     await expect(concept.getByRole('heading', { level: 2 })).not.toBeEmpty();
     await expect(concept.locator('p')).toHaveCount(2);
     await expect(concept).toContainText('AWS');
+    await expect(page).toHaveTitle(
+      `${messages[locale].landingSearchTitle} | ${messages[locale].siteName}`,
+    );
+    await expect(page.locator('.landing-glossary-example a')).toHaveAttribute(
+      'href',
+      `${localePath(locale, 'glossary')}#glossary-term-iam`,
+    );
   });
 }

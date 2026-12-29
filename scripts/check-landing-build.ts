@@ -34,6 +34,9 @@ for (const locale of locales) {
   for (const page of ['study', 'assessment', 'certifications/overview', 'announcements']) {
     assert(html.includes(`href="${localePath(locale, page)}"`), `${locale}: link to ${page}`);
   }
+  assert(html.includes(`href="${localePath(locale, 'glossary')}#glossary-term-iam"`), path);
+  const glossary = await readFile(join('dist', localePath(locale, 'glossary'), 'index.html'), 'utf8');
+  assert(glossary.includes('id="glossary-term-iam"'), path);
   const localeNavigation = html.match(/<nav class="landing-locale-links"[^>]*>(.*?)<\/nav>/s)?.[1];
   assert(localeNavigation, `${locale}: render language navigation in initial HTML`);
   const languageLinks = [

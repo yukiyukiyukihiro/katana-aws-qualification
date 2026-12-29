@@ -16,8 +16,12 @@ import type { DeliveryIndexAsset } from '../src/fundamentals/delivery/artifactTy
 import { localePath, locales } from '../src/locales.ts';
 import { messages } from '../src/messages.ts';
 import { qualificationLearningPath } from '../src/qualificationLearning/routes.ts';
+import { CourseGuideLinks } from '../src/CourseGuideLinks.tsx';
+import { canonicalPage } from '../src/routes.ts';
 import { StudyEntryCards } from '../src/StudyEntryCards.tsx';
 import { renderQualificationDirectories } from './render-qualification-directories.tsx';
+
+import { renderReferencePages } from './static-reference-pages.tsx';
 
 async function insert(locale: (typeof locales)[number], page: string, content: string) {
   const path = join('dist', localePath(locale, page), 'index.html');
@@ -32,6 +36,7 @@ for (const locale of locales) {
   const site = JSON.parse(
     await readFile(`public/translations/${locale}/site.json`, 'utf8'),
   ) as SiteContent;
+  await renderReferencePages(locale, site, insert);
   await insert(
     locale,
     'study',
@@ -40,6 +45,7 @@ for (const locale of locales) {
         <h1>{copy.study}</h1>
         <p>{copy.studyPathsIntro}</p>
         <StudyEntryCards locale={locale} />
+        <CourseGuideLinks locale={locale} names={site.certifications} />
       </main>,
     ),
   );
@@ -136,6 +142,7 @@ for (const locale of locales) {
     );
   }
   for (const cert of studyCourses) {
+    if (canonicalPage(`study/${cert.id}`) !== `study/${cert.id}`) continue;
     const info = site.certifications[cert.id];
     if (!info) throw new Error(`Missing course content: ${locale}/${cert.id}`);
     await insert(
@@ -156,30 +163,28 @@ for (const locale of locales) {
     const guide = site.guides[cert.id];
     const info = site.certifications[cert.id];
     if (!guide || !info) throw new Error(`Missing certification content: ${locale}/${cert.id}`);
-    await insert(
-      locale,
-      `certifications/${cert.id}`,
-      renderToStaticMarkup(
-        <main id="main" className="shell">
-          <h1>
-            {info.name} ({cert.id.toUpperCase()})
-          </h1>
-          <h2>{copy.certScope}</h2>
-          <p>{guide.scope}</p>
-          <h2>{copy.certDifficulty}</h2>
-          <p>{guide.why}</p>
-          <h2>{copy.certAudience}</h2>
-          <p>{guide.audience}</p>
-          <a href={localePath(locale, 'certifications')}>{copy.backCertGuides}</a>
-          {cert.course && (
-            <a
-              href={qualificationLearningPath(locale, cert.id) ?? localePath(locale, `study/${cert.id}`)}
-            >
-              {copy.openCourse}
-            </a>
-          )}
-        </main>,
-      ),
+    const markup = renderToStaticMarkup(
+      <main id="main" className="shell">
+        <h1>
+          {info.name} ({cert.id.toUpperCase()})
+        </h1>
+        <h2>{copy.certScope}</h2>
+        <p>{guide.scope}</p>
+        <h2>{copy.certDifficulty}</h2>
+        <p>{guide.why}</p>
+        <h2>{copy.certAudience}</h2>
+        <p>{guide.audience}</p>
+        <a href={localePath(locale, 'certifications')}>{copy.backCertGuides}</a>
+        {cert.course && (
+          <a href={qualificationLearningPath(locale, cert.id) ?? localePath(locale, `study/${cert.id}`)}>
+            {copy.openCourse}
+          </a>
+        )}
+      </main>,
     );
+    const page = `certifications/${cert.id}`;
+    await insert(locale, page, markup);
+    const study = `study/${cert.id}`;
+    if (canonicalPage(study) === page) await insert(locale, study, markup);
   }
 }

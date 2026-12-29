@@ -5,7 +5,7 @@ import { qualificationLearningRoute } from './qualificationLearning/routes.ts';
 import { accountTitle } from './routes.ts';
 
 const titles: Record<string, Message> = {
-  '': 'landingTitle',
+  '': 'landingSearchTitle',
   study: 'study',
   'study/fundamentals': 'learnFundamentals',
   'study/questions': 'qualificationStudy',
@@ -25,8 +25,10 @@ export function pageTitle(page: string | undefined, locale: Locale, certificatio
   const key = page === undefined ? undefined : titles[page];
   const applied = page === undefined ? undefined : appliedPageMetadata(locale, page);
   const qualification = page === undefined ? undefined : qualificationLearningRoute(locale, page);
+  const course = certificationName && page?.match(/^(?:certifications|study)\/([^/]+)$/);
+  const courseTitle = course ? `${certificationName} (${course[1].toUpperCase()})` : certificationName;
   const title = key
     ? dictionary[key]
-    : (applied?.title ?? qualification?.title ?? certificationName ?? dictionary.notFound);
+    : (applied?.title ?? qualification?.title ?? courseTitle ?? dictionary.notFound);
   return `${title} | ${dictionary.siteName}`;
 }

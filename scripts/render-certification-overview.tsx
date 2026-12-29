@@ -6,6 +6,7 @@ import {
   CertificationOverviewLink,
 } from '../src/CertificationOverviewContent.tsx';
 import type { SiteContent } from '../src/contentTypes.ts';
+import { LandingGlossaryExample } from '../src/LandingGlossaryExample.tsx';
 import { LandingLocaleLinks } from '../src/LandingLocaleLinks.tsx';
 import { localePath, locales } from '../src/locales.ts';
 import { messages } from '../src/messages.ts';
@@ -21,7 +22,7 @@ async function localizedContent(locale: (typeof locales)[number]) {
   return JSON.parse(await readFile(`public/translations/${locale}/site.json`, 'utf8')) as SiteContent;
 }
 
-async function renderLanding(locale: (typeof locales)[number]) {
+async function renderLanding(locale: (typeof locales)[number], content: SiteContent) {
   const copy = messages[locale];
   const path = join('dist', localePath(locale), 'index.html');
   const html = await readFile(path, 'utf8');
@@ -45,8 +46,17 @@ async function renderLanding(locale: (typeof locales)[number]) {
         <a href={localePath(locale, 'assessment')}>{copy.skillsAssessment}</a>
         <a href={localePath(locale, 'announcements')}>{copy.announcements}</a>
       </nav>
+      <LandingGlossaryExample
+        locale={locale}
+        content={content}
+        copy={{ glossary: copy.glossary, glossaryIntro: copy.glossaryIntro }}
+      />
       <LandingLocaleLinks locale={locale} />
       <footer>
+        <a href={localePath(locale, 'certifications')}>{copy.certGuides}</a>
+        <a href={localePath(locale, 'glossary')}>{copy.glossary}</a>
+        <a href={localePath(locale, 'privacy')}>{copy.privacy}</a>
+        <a href={localePath(locale, 'terms')}>{copy.termsOfUse}</a>
         <a href={`https://katana-series.katana-projects.org${localePath(locale)}`}>
           {copy.katanaWebsite}
         </a>
@@ -81,7 +91,7 @@ for (const locale of locales) {
     />,
   );
   await writeFile(path, withRootContent(html, overview));
-  await renderLanding(locale);
+  await renderLanding(locale, content);
   await renderEntrance(locale, 'certifications');
 }
 
