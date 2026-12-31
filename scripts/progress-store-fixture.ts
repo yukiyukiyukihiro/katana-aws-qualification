@@ -2,6 +2,9 @@ import type { Attempt } from '../src/attempts';
 import { createProgressStore, type ProgressRpcClient } from '../src/progress';
 import type { ExamFinalizationEvent } from '../src/progress/examFinalization';
 import type { Question } from '../src/questions';
+import { memoryStorage, rpcFixture } from './test-helpers';
+
+export { memoryStorage };
 
 const identifying = {
   category: 'storage',
@@ -10,7 +13,7 @@ const identifying = {
   schemaVersion: 1,
   sourceVersion: '2026-11',
 } as const;
-const outcome = {
+const outcome: Omit<Attempt, keyof typeof identifying> = {
   answeredAt: '2026-11-20T00:00:00.000Z',
   attemptNumber: 1,
   correct: ['a'],
@@ -21,7 +24,7 @@ const outcome = {
   reviewCorrect: null,
   reward: 1,
   selected: ['a'],
-} as const;
+};
 
 export const memberAttempt: Attempt = { ...identifying, ...outcome };
 
@@ -101,19 +104,6 @@ export function finalizationEventRow(event: ExamFinalizationEvent) {
   });
 }
 
-export function memoryStorage() {
-  const values = new Map<string, string>();
-  return {
-    getItem: (key: string) => values.get(key) ?? null,
-    key: (index: number) => [...values.keys()][index] ?? null,
-    get length() {
-      return values.size;
-    },
-    removeItem: (key: string) => void values.delete(key),
-    setItem: (key: string, value: string) => void values.set(key, value),
-  };
-}
-
 export type GenerationWrite = { eventId: string; generation: number };
 
 export function retryGenerationConflictClient(
@@ -121,22 +111,17 @@ export function retryGenerationConflictClient(
   writes: GenerationWrite[],
   onAccepted: (eventId: string) => void = () => {},
 ): ProgressRpcClient {
-  return {
-    async rpc(name, args) {
-      if (name === 'initialize_learning_state') return getGeneration();
-      if (name === 'load_roadmap_profile_snapshot_v2') return [];
-      if (name !== 'append_learning_event') return;
-      const event = args.p_event as { event_id: string };
-      writes.push({ eventId: event.event_id, generation: args.p_expected_generation as number });
-      if (writes.length === 1) throw new Error('offline');
-      if (writes.length === 2) throw Object.assign(new Error('reset'), { code: 'PT409' });
-      onAccepted(event.event_id);
-      return event.event_id;
-    },
-    async select() {
-      return [];
-    },
-  };
+  return rpcFixture((name, args) => {
+    if (name === 'initialize_learning_state') return getGeneration();
+    if (name === 'load_roadmap_profile_snapshot_v2') return [];
+    if (name !== 'append_learning_event') return;
+    const event = args.p_event as { event_id: string };
+    writes.push({ eventId: event.event_id, generation: args.p_expected_generation as number });
+    if (writes.length === 1) throw new Error('offline');
+    if (writes.length === 2) throw Object.assign(new Error('reset'), { code: 'PT409' });
+    onAccepted(event.event_id);
+    return event.event_id;
+  });
 }
 
 export function memberStore(client: ProgressRpcClient) {

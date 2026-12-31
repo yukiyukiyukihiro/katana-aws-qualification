@@ -1,6 +1,8 @@
 import { type SetStateAction, useCallback, useEffect, useState } from 'react';
 import type { PracticeSession } from './practiceSession';
+import { registerGuestLearningMemory } from './progress/guestMemoryLifecycle';
 import type { ProgressOwner } from './progress/types';
+import { registerQualificationDraftReset } from './qualificationLearning/qualificationDraftReset';
 import type { Question } from './questions';
 import { usePracticeSessionDraft } from './usePracticeSessionDraft';
 
@@ -53,6 +55,14 @@ export function useCoursePracticeSessions(
   useEffect(() => {
     if (resetVersion > 0) setSessions({});
   }, [resetVersion]);
+  const resetSessions = useCallback(() => setSessions({}), []);
+  useEffect(() => {
+    if (!owner) return;
+    if (owner.kind === 'guest') return registerGuestLearningMemory(resetSessions);
+    return registerQualificationDraftReset((target) => {
+      if (target.kind === 'member' && target.userId === owner.userId) resetSessions();
+    });
+  }, [owner, resetSessions]);
   const session = practicePage ? sessions[practicePage] : undefined;
   const setSession = useCallback(
     (next: SetStateAction<PracticeSession | undefined>) => {
@@ -79,11 +89,5 @@ export function useCoursePracticeSessions(
     [setSession],
   );
   const clearDraft = practicePage === 'review' ? review.clear : study.clear;
-  const clearDrafts = practicePage === 'review' ? review.clearAll : study.clearAll;
-  const resetSessions = useCallback(() => {
-    setSessions({});
-    study.clearAll();
-    review.clearAll();
-  }, [review, study]);
-  return { session, setSession, updateSelection, updateElapsed, resetSessions, clearDraft, clearDrafts };
+  return { session, setSession, updateSelection, updateElapsed, resetSessions, clearDraft };
 }

@@ -6,7 +6,7 @@ function stringArray(value: unknown) {
   return Array.isArray(value) && value.every((item) => typeof item === 'string');
 }
 
-function validAttempt(value: unknown): value is Attempt {
+export function validAttempt(value: unknown): value is Attempt {
   if (!value || typeof value !== 'object') return false;
   const attempt = value as Record<string, unknown>;
   return (

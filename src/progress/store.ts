@@ -90,7 +90,7 @@ export function createProgressStore(input: ProgressStoreInput): ProgressStore {
   });
   return {
     ...actions,
-    reset: () => resetProgressWithDrafts(actions.reset, input.owner),
+    reset: () => resetProgressWithDrafts(actions.reset, input.owner, input.storage),
     async dispose(clearPending = false) {
       active = false;
       if (clearPending && queue) await queue.discard();

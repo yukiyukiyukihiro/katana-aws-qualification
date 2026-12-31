@@ -22,12 +22,17 @@ test('guest reset clears practice drafts from another certification', async ({ b
       )
       .toBe(true);
 
-    await page.goto('/ja/study/clf-c02/?mode=study');
-    await acceptTermsIfNeeded(page);
-    await page.getByRole('button', { name: '設定', exact: true }).click();
-    await page.getByRole('button', { name: '学習データをリセット' }).click();
-    await page.getByRole('dialog').getByRole('button', { name: '削除する' }).click();
-    await expect(page.getByText('学習データをリセットしました。')).toBeVisible();
+    const memberKey = 'katana.practice-draft.v1.member.another.saa-c03.tab.study';
+    await page.evaluate((key) => localStorage.setItem(key, 'saved'), memberKey);
+    const settings = await context.newPage();
+    await settings.goto('/ja/study/clf-c02/?mode=study');
+    await acceptTermsIfNeeded(settings);
+    await settings.getByRole('button', { name: '設定', exact: true }).click();
+    await settings.getByRole('button', { name: '学習データをリセット' }).click();
+    await settings.getByRole('dialog').getByRole('button', { name: '削除する' }).click();
+    await expect(settings.getByText('学習データをリセットしました。')).toBeVisible();
+    await expect(page.getByRole('button', { name: '学習を始める', exact: true })).toBeVisible();
+    expect(await page.evaluate((key) => localStorage.getItem(key), memberKey)).toBe('saved');
     await expect
       .poll(() =>
         page.evaluate(

@@ -21,21 +21,39 @@ export type Attempt = {
   reward: 0 | 1;
 };
 
+type AttemptStats = { total: number; wrong: number; lastReview: Attempt | undefined };
+
+function addAttempt(stats: AttemptStats, attempt: Attempt) {
+  stats.total++;
+  if (!attempt.isCorrect) stats.wrong++;
+  if (
+    attempt.mode === 'review' &&
+    (!stats.lastReview || Date.parse(attempt.answeredAt) >= Date.parse(stats.lastReview.answeredAt))
+  )
+    stats.lastReview = attempt;
+}
+
+export function statsByQuestion(history: Attempt[]) {
+  const result = new Map<string, AttemptStats>();
+  for (const attempt of history) {
+    const key = questionKey({ id: attempt.questionId, revision: attempt.questionRevision });
+    let stats = result.get(key);
+    if (!stats) {
+      stats = { total: 0, wrong: 0, lastReview: undefined };
+      result.set(key, stats);
+    }
+    addAttempt(stats, attempt);
+  }
+  return result;
+}
+
 export function statsFor(history: Attempt[], question: Question) {
-  const attempts = history.filter(
-    (a) => questionKey({ id: a.questionId, revision: a.questionRevision }) === questionKey(question),
-  );
-  return {
-    total: attempts.length,
-    wrong: attempts.filter((attempt) => !attempt.isCorrect).length,
-    lastReview: attempts
-      .filter((attempt) => attempt.mode === 'review')
-      .reduce<Attempt | undefined>(
-        (latest, attempt) =>
-          !latest || Date.parse(attempt.answeredAt) >= Date.parse(latest.answeredAt) ? attempt : latest,
-        undefined,
-      ),
-  };
+  const stats: AttemptStats = { total: 0, wrong: 0, lastReview: undefined };
+  for (const attempt of history) {
+    if (attempt.questionId === question.id && attempt.questionRevision === question.revision)
+      addAttempt(stats, attempt);
+  }
+  return stats;
 }
 
 export function makeAttempt(
