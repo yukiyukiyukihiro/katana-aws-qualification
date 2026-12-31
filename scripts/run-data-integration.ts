@@ -62,7 +62,11 @@ try {
   await verifyLearningPlanTrackingPostgrest();
   await verifyMilestoneClient();
   await verifyFundamentalsShadowAdminRest();
-  applyMigrations([...dataMigrations.slice(cleanupIndex), '/verification/verify-unit-scope.sql']);
+  applyMigrations([
+    ...dataMigrations.slice(cleanupIndex),
+    '/verification/verify-unit-scope.sql',
+    '/verification/verify-history-plans.sql',
+  ]);
   const [examUserA, examUserB] = await createSessions();
   verifyExamHistoryRead(examUserA.user.id, examUserB.user.id);
 } finally {
