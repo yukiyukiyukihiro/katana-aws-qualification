@@ -6,6 +6,7 @@ import {
   historyKey,
   legacyExamKey,
 } from './learningStorage';
+import { parseStoredAttempts } from './progress/attemptCodec';
 import type { ProgressStore } from './progress/storeTypes';
 import type { Question } from './questions';
 
@@ -45,11 +46,9 @@ export function readHistory(expectedStore?: ProgressStore | null): Attempt[] {
     if (snapshot.state !== 'ready') throw new Error('学習履歴を読み込めませんでした。');
     return snapshot.attempts;
   }
-  const raw = localStorage.getItem(historyKey);
-  if (raw === null) return [];
-  const history: Attempt[] = JSON.parse(raw);
-  if (!Array.isArray(history)) throw new Error('学習履歴を読み込めませんでした。');
-  return history;
+  const { attempts, corruptRows } = parseStoredAttempts(localStorage.getItem(historyKey));
+  if (corruptRows) throw new Error('学習履歴を読み込めませんでした。');
+  return attempts;
 }
 
 export function expireLegacyIncorrectCookie() {

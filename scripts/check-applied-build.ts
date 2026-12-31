@@ -1,11 +1,8 @@
 import assert from 'node:assert/strict';
 import { access, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import {
-  appliedContentFor,
-  appliedResourcesFor,
-  assertAppliedCatalogParity,
-} from '../src/applied/cases.ts';
+import { assertAppliedCatalogParity } from '../src/applied/caseCatalog.ts';
+import { appliedContentFor, appliedResourcesFor } from '../src/applied/cases.ts';
 import { appliedCases, appliedIndexPage, appliedSlideHref } from '../src/applied/routes.ts';
 import {
   appliedSearchCopy,

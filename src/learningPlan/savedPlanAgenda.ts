@@ -1,11 +1,11 @@
 import type { Locale } from '../locales';
-import { messages } from '../messages';
+import { dictionaryFor } from '#locale-dictionary';
 import type { MilestoneRow } from '../milestones/types';
 import { presentSavedPlanItem } from './presentPlanActivity';
 import type { SavedPlan } from './savedPlanCodec';
 
 export function savedPlanAgendaRows(plans: readonly SavedPlan[], locale: Locale): MilestoneRow[] {
-  const t = messages[locale];
+  const t = dictionaryFor(locale);
   const labels = {
     review: t.learningPlanReviewActivity,
     mock: t.milestoneKindMockExam,

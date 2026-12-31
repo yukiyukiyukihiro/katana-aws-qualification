@@ -50,6 +50,7 @@ export const dataMigrations = [
   '202612100001_fundamentals_snapshot_unit_scope.sql',
   '202612150001_exam_history_read.sql',
   '202612150002_fundamentals_catalog_revision.sql',
+  '202612310001_fundamentals_history_indexes.sql',
 ] as const;
 
 export const currentFundamentalsCatalogMigrations = dataMigrations.filter(

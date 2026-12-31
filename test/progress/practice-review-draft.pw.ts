@@ -66,20 +66,19 @@ test('practice draft waits for all banks and preserves randomized choice order',
   await page.getByRole('button', { name: '学習を始める', exact: true }).click();
   const choices = page.locator('input[name="answer"]');
   await expect(choices.first()).toBeVisible();
-  const order = await choices.evaluateAll((inputs) => inputs.map((input) => input.value));
+  const choiceOrder = () =>
+    choices.evaluateAll((inputs: HTMLInputElement[]) => inputs.map((input) => input.value));
+  const order = await choiceOrder();
   await choices.first().check();
   await expect.poll(() => draft(page, 'study')).not.toBeUndefined();
 
+  const mockBank = page.waitForResponse('**/courses/saa-c03/mock-questions.json');
   await page.route('**/courses/saa-c03/questions.json', async (route) => {
-    await new Promise((resolve) => setTimeout(resolve, 500));
+    await (await mockBank).finished();
     await route.continue();
   });
   await page.reload();
   await expect(page.locator('#question-title')).toBeVisible();
-  await expect
-    .poll(() =>
-      page.locator('input[name="answer"]').evaluateAll((inputs) => inputs.map((input) => input.value)),
-    )
-    .toEqual(order);
+  await expect.poll(choiceOrder).toEqual(order);
   await expect(page.locator(`input[name="answer"][value="${order[0]}"]`)).toBeChecked();
 });

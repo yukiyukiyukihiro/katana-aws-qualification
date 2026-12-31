@@ -6,6 +6,7 @@ import { localePath } from '../../locales';
 import { usePreferences } from '../../preferences';
 import { ProgressConsent } from '../../progress/ProgressConsent';
 import { appliedIndexPage, appliedSlideHref } from '../routes';
+import { moveSlide } from '../moveSlide';
 import { appliedSlideCopy } from '../slideContent';
 import type { DecisionQuestion } from './assessment';
 import copy from './copy.json' with { type: 'json' };
@@ -65,18 +66,9 @@ export function ServiceLessonSession({
   const directory = localePath(locale, appliedIndexPage);
   const leave = () => location.assign(directory);
 
-  function move(action: () => void) {
-    const url = new URL(location.href);
-    if (url.searchParams.has('step')) {
-      url.searchParams.delete('step');
-      history.replaceState(history.state, '', url);
-    }
-    action();
-  }
-
   function reassess() {
     completion.refreshScope();
-    move(() => restartAssessment(lesson));
+    moveSlide(() => restartAssessment(lesson));
   }
 
   return (
@@ -95,9 +87,9 @@ export function ServiceLessonSession({
       onCatalog={leave}
       saving={completion.saving}
       previousHref={previousId ? appliedSlideHref(articleHref, previousId) : undefined}
-      onPrevious={previousId ? () => move(() => goTo(previousId)) : undefined}
+      onPrevious={previousId ? () => moveSlide(() => goTo(previousId)) : undefined}
       nextLabel={nextId ? undefined : appliedSlideCopy(locale).contents}
-      onNext={question && !submitted ? undefined : nextId ? () => move(() => goTo(nextId)) : leave}
+      onNext={question && !submitted ? undefined : nextId ? () => moveSlide(() => goTo(nextId)) : leave}
       error={failed ? t('progressStorageFailed') : undefined}
       onRetry={retry}
     >
@@ -127,8 +119,8 @@ export function ServiceLessonSession({
             answers={record.answers}
             result={result}
             review={review}
-            onReassess={(id) => move(() => goTo(id))}
-            onRestart={() => move(() => restart(lesson))}
+            onReassess={(id) => moveSlide(() => goTo(id))}
+            onRestart={() => moveSlide(() => restart(lesson))}
             onRestartAssessment={accountId ? reassess : undefined}
           />
         )}

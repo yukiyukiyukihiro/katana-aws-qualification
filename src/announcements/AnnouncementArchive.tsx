@@ -1,16 +1,16 @@
 import { useState } from 'react';
 import { usePreferences } from '../preferences';
+import { AnnouncementFilters } from './AnnouncementFilters';
 import { AnnouncementList } from './AnnouncementList';
 import { announcementPageSize } from './announcementPagination';
 import { mergeAnnouncementPages, operatorAnnouncements } from './announcementTypes';
-import { awsAnnouncementLink, firstAwsAnnouncementYear } from './awsSource';
+import { awsAnnouncementLink } from './awsSource';
 import { localAwsAnnouncements } from './pickups';
 import { useAnnouncementPages } from './useAnnouncementPages';
 
 export function AnnouncementArchive() {
   const { locale, t } = usePreferences();
   const [pickedOnly, setPickedOnly] = useState(true);
-  const [input, setInput] = useState('');
   const [keyword, setKeyword] = useState('');
   const [year, setYear] = useState('');
   const [page, setPage] = useState(0);
@@ -40,7 +40,6 @@ export function AnnouncementArchive() {
     : pagination.blocked
       ? []
       : merged.slice(page * announcementPageSize, (page + 1) * announcementPageSize);
-  const currentYear = new Date().getUTCFullYear();
   return (
     <main className="shell announcements-page" id="main">
       <section className="announcements" aria-labelledby="announcements-title">
@@ -49,70 +48,23 @@ export function AnnouncementArchive() {
             <span aria-hidden="true">📢</span> {t('announcements')}
           </h1>
         </div>
-        <form
-          className="announcements-filters"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (input.trim() === keyword) return;
-            setKeyword(input.trim());
+        <AnnouncementFilters
+          pickedOnly={pickedOnly}
+          keyword={keyword}
+          year={year}
+          onPick={(value) => {
+            setPickedOnly(value);
             setPage(0);
           }}
-        >
-          <div className="announcements-picker">
-            <button
-              type="button"
-              className="announcement-filter-tag"
-              aria-pressed={pickedOnly}
-              onClick={() => {
-                setPickedOnly(true);
-                setPage(0);
-              }}
-            >
-              {t('announcementsPicked')}
-            </button>
-            <button
-              type="button"
-              className="announcement-filter-tag"
-              aria-pressed={!pickedOnly}
-              onClick={() => {
-                setPickedOnly(false);
-                setPage(0);
-              }}
-            >
-              {t('announcementsShowAll')}
-            </button>
-          </div>
-          <label>
-            {t('announcementsKeyword')}
-            <input
-              type="search"
-              value={input}
-              maxLength={100}
-              onChange={(event) => setInput(event.target.value)}
-            />
-          </label>
-          <label>
-            {t('announcementsYear')}
-            <select
-              value={year}
-              onChange={(event) => {
-                setYear(event.target.value);
-                setPage(0);
-              }}
-            >
-              <option value="">{t('announcementsAllYears')}</option>
-              {Array.from(
-                { length: currentYear - firstAwsAnnouncementYear + 1 },
-                (_, index) => currentYear - index,
-              ).map((value) => (
-                <option key={value} value={value}>
-                  {value}
-                </option>
-              ))}
-            </select>
-          </label>
-          <button type="submit">{t('announcementsSearch')}</button>
-        </form>
+          onSearch={(value) => {
+            setKeyword(value);
+            setPage(0);
+          }}
+          onYear={(value) => {
+            setYear(value);
+            setPage(0);
+          }}
+        />
         {entries.length > 0 && <AnnouncementList entries={entries} />}
         {pagination.failed && failedAtPage === page ? (
           <p role="status">

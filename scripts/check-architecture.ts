@@ -6,7 +6,8 @@ import { parseSync } from '@swc/core';
 import rules from '../.dependency-cruiser.cjs';
 
 parseSync('export const probe: number = 1;', { syntax: 'typescript' });
-const { output } = await cruise(['src'], {
+const roots = ['src', 'api'];
+const { output } = await cruise(roots, {
   ...rules.options,
   ruleSet: { forbidden: rules.forbidden },
   validate: true,
@@ -14,7 +15,11 @@ const { output } = await cruise(['src'], {
 });
 const { modules, summary }: ICruiseResult = typeof output === 'string' ? JSON.parse(output) : output;
 const analyzed = new Set(modules.map((module) => module.source));
-const sources = (await readdir('src', { recursive: true, withFileTypes: true }))
+const files = await Promise.all(
+  roots.map((root) => readdir(root, { recursive: true, withFileTypes: true })),
+);
+const sources = files
+  .flat()
   .filter((entry) => entry.isFile() && /\.tsx?$/.test(entry.name))
   .map((entry) => join(entry.parentPath, entry.name).split(sep).join('/'));
 assert(sources.length > 0 && summary.totalDependenciesCruised > 0, 'No source dependencies analyzed');

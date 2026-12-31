@@ -1,15 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { renderToStaticMarkup } from 'react-dom/server';
-import AppliedPages from '../src/applied/AppliedPages.tsx';
-import {
-  appliedDirectory,
-  appliedIndexPage,
-  appliedPageMetadata,
-  appliedStudyPages,
-} from '../src/applied/routes.ts';
-import { appliedServiceLesson, serviceLessonPages } from '../src/applied/serviceLessons/routes.ts';
-import type { ServiceLesson } from '../src/applied/serviceLessons/types.ts';
+import { appliedDirectory, appliedIndexPage } from '../src/applied/routes.ts';
 import { certifications, studyCourses } from '../src/certifications.ts';
 import type { SiteContent } from '../src/contentTypes.ts';
 import type { DeliveryIndexAsset } from '../src/fundamentals/delivery/artifactTypes.ts';
@@ -19,8 +11,8 @@ import { qualificationLearningPath } from '../src/qualificationLearning/routes.t
 import { CourseGuideLinks } from '../src/CourseGuideLinks.tsx';
 import { canonicalPage } from '../src/routes.ts';
 import { StudyEntryCards } from '../src/StudyEntryCards.tsx';
+import { renderApplied } from './render-public-directories-applied.tsx';
 import { renderQualificationDirectories } from './render-qualification-directories.tsx';
-
 import { renderReferencePages } from './static-reference-pages.tsx';
 
 async function insert(locale: (typeof locales)[number], page: string, content: string) {
@@ -49,41 +41,7 @@ for (const locale of locales) {
       </main>,
     ),
   );
-  for (const page of appliedStudyPages) {
-    const metadata = appliedPageMetadata(locale, page);
-    await insert(
-      locale,
-      page,
-      page === appliedIndexPage
-        ? renderToStaticMarkup(<AppliedPages page={page} locale={locale} />)
-        : renderToStaticMarkup(
-            <main id="main" className="shell applied-case">
-              <article className="applied-case-article">
-                <h1>{metadata?.title}</h1>
-                <p>{metadata?.description}</p>
-              </article>
-            </main>,
-          ),
-    );
-  }
-  for (const page of serviceLessonPages) {
-    const service = appliedServiceLesson(locale, page);
-    if (!service) throw new Error(`Missing applied service entry: ${locale}/${page}`);
-    const path = `src/applied/serviceLessons/content/${service.id}/${locale}.json`;
-    const lesson = JSON.parse(await readFile(path, 'utf8')) as ServiceLesson;
-    await insert(
-      locale,
-      page,
-      renderToStaticMarkup(
-        <main id="main" className="shell applied-case">
-          <article className="applied-case-article">
-            <h1>{lesson.title}</h1>
-            <p>{lesson.objective}</p>
-          </article>
-        </main>,
-      ),
-    );
-  }
+  await renderApplied(locale, insert);
   await renderQualificationDirectories(locale, insert);
   const indexPath =
     locale === 'ja'

@@ -9,6 +9,8 @@ test('the learning mark uses the same outlined image in every locale', async ({ 
   await expect(mark).toBeVisible();
   for (const locale of locales) {
     await page.locator('#site-locale').selectOption(locale);
+    await expect(page.locator('html')).toHaveAttribute('lang', locale);
+    await expect(mark).toBeVisible();
     const style = await mark.evaluate((element) => getComputedStyle(element).maskImage);
     expect(style).toContain('/brand/learning-mark.svg');
     await expect(mark).toBeEmpty();

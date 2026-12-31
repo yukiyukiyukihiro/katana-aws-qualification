@@ -9,13 +9,21 @@ import { DashboardDensityContext } from '../src/dashboard/visual/DashboardDensit
 // 単体描画だけで読み込み済みの実辞書を渡し、モジュール置換を別プロセスへ隔離する。
 mock.module('../src/useContent', () => ({ useContent: () => ({ content }) }));
 const { SessionPanel } = await import('../src/dashboard/visual/SessionPanel');
+const { ReviewPanel } = await import('../src/dashboard/visual/ReviewPanel');
 const input: { widget: DashboardWidget; summary: DashboardSummary } = JSON.parse(await Bun.stdin.text());
 process.stdout.write(
   renderToStaticMarkup(
     createElement(
       DashboardDensityContext.Provider,
       { value: 'compact' },
-      createElement(SessionPanel, { ...input, lessons: [] }),
+      input.widget.kind === 'reviews'
+        ? createElement(ReviewPanel, {
+            widget: input.widget,
+            review: input.summary.review,
+            timezone: input.summary.query.range.timezone,
+            lessons: [],
+          })
+        : createElement(SessionPanel, { ...input, lessons: [] }),
     ),
   ),
 );

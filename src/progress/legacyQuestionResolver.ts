@@ -2,7 +2,6 @@ import compatibilityQuestions from '../fundamentals/delivery/compatibilityQuesti
   type: 'json',
 };
 import { legacyFullLesson } from '../fundamentals/delivery/legacyFullAsset';
-import { legacyQuestionLocations } from '../fundamentals/delivery/legacyRecordAsset';
 import type { Locale } from '../locales';
 import type { Question } from '../questions';
 
@@ -21,6 +20,7 @@ export function createLegacyQuestionResolver(fetcher: Fetcher, locale?: Locale) 
       if (compatibilityQuestion && (!locale || locale === 'ja')) {
         return compatibilityQuestion as Question;
       }
+      const { legacyQuestionLocations } = await import('../fundamentals/delivery/legacyRecordAsset');
       for (const location of legacyQuestionLocations(questionId, revision)) {
         const asset = await legacyFullLesson(
           location.unitId,

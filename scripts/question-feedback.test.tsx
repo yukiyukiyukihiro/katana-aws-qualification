@@ -50,7 +50,7 @@ test('practice and exam review explain every choice once, even after a wrong or 
     for (const view of views) {
       const html = renderToStaticMarkup(view);
       for (const c of item.choices) {
-        const text = renderToStaticMarkup(<>{c.explanation}</>);
+        const text = renderToStaticMarkup(c.explanation);
         expect(html.split(text)).toHaveLength(2);
       }
     }

@@ -2,7 +2,10 @@ import { LessonSlideShell } from '../fundamentals/learner/LessonSlideShell';
 import { GlossaryLinks } from '../GlossaryLinks';
 import { imageSlot } from '../images/catalog';
 import { ImageSlot } from '../images/ImageSlot';
-import { PlanCompletionNotice } from '../learningPlan/PlanCompletionNotice';
+import {
+  QualificationProgressNotices,
+  QualificationCompletionNotice,
+} from './QualificationSlideNotices';
 import type { Locale } from '../locales';
 import { usePreferences } from '../preferences';
 import studyCopy from './copy.json' with { type: 'json' };
@@ -28,6 +31,7 @@ export function QualificationLessonSlides({
 }) {
   const { t } = usePreferences();
   const copy = studyCopy[locale];
+  const controller = useQualificationSlideController(route, unit, canonical, locale, requestedStep);
   const {
     steps,
     choices,
@@ -43,28 +47,14 @@ export function QualificationLessonSlides({
     href,
     response,
     draftConflict,
-    discardDraft,
-    applyDraft,
     moveTo,
     advance,
     updateResponse,
-    retryCurrent,
     retrySave,
-    loadStored,
-    retryAccess,
     leave,
-  } = useQualificationSlideController(route, unit, canonical, locale, requestedStep);
+  } = controller;
 
   const retryRefresh = saved.view.status === 'ready' ? saved.view.retryRefresh : undefined;
-  const retryLoad =
-    saved.view.status === 'load-error' || completion.retryLoad
-      ? () => {
-          if (saved.view.status === 'load-error') saved.reload();
-          if (completion.retryLoad) completion.retryLoad();
-          else retryAccess?.();
-        }
-      : undefined;
-
   return (
     <LessonSlideShell
       step={{
@@ -99,36 +89,7 @@ export function QualificationLessonSlides({
       nextLabel={next ? undefined : nextUnitId ? copy.nextUnit : t('exam')}
     >
       <div className="qualification-lesson qualification-slide">
-        {'progress' in saved.view && saved.view.progress.unresolvedReached?.length ? (
-          <p className="notice" role="status">
-            {t('qualificationPositionUnresolved')}
-          </p>
-        ) : null}
-        {draftConflict && saved.view.status === 'ready' && (
-          <div className="notice layout-stack" role="alert">
-            <p>{t('progressStorageConflictDescription')}</p>
-            <p>{t('progressStorageConflictChoiceDescription')}</p>
-            <button type="button" onClick={discardDraft}>
-              {t('progressStorageConflictUseStored')}
-            </button>
-            <button type="button" onClick={applyDraft}>
-              {t('progressStorageConflictUseCurrent')}
-            </button>
-          </div>
-        )}
-        {saved.view.status === 'save-error' && saved.view.conflict && (
-          <div className="notice layout-stack">
-            <p>{t('progressStorageConflictDescription')}</p>
-            <p>{t('qualificationUseSavedWarning')}</p>
-            {saved.view.resolveError && <p role="alert">{t('progressStorageConflictFailed')}</p>}
-            <button type="button" onClick={() => void loadStored()}>
-              {t('progressStorageConflictUseStored')}
-            </button>
-            <button type="button" onClick={() => void retryCurrent()}>
-              {t('progressStorageConflictUseCurrent')}
-            </button>
-          </div>
-        )}
+        <QualificationProgressNotices controller={controller} />
         {position === 0 && (
           <>
             <p className="qualification-objective">{unit.objective}</p>
@@ -178,12 +139,7 @@ export function QualificationLessonSlides({
           </>
         )}
         {position === 0 && <GlossaryLinks locale={locale} terms={unit.glossaryTerms} />}
-        <PlanCompletionNotice
-          retry={completion.retry}
-          retryLoad={retryLoad}
-          scopeUnavailable={completion.scopeUnavailable}
-          restartHref={unit.checkpoints[0] && href(`check/${unit.checkpoints[0].id}`)}
-        />
+        <QualificationCompletionNotice controller={controller} unit={unit} />
       </div>
     </LessonSlideShell>
   );

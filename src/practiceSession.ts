@@ -1,4 +1,4 @@
-import { type Attempt, statsFor } from './history';
+import { type Attempt, statsByQuestion } from './attempts';
 import { localizeSessionQuestions } from './questionPresentation';
 import { type Question, questionKey } from './questions';
 
@@ -36,9 +36,12 @@ export function localizePracticeSession(current: PracticeSession | undefined, qu
 export function practiceMetrics(history: Attempt[], questions: Question[], archivedBank: Question[]) {
   const courseIds = new Set([...questions, ...archivedBank].map((item) => item.id));
   const courseHistory = history.filter((attempt) => courseIds.has(attempt.questionId));
+  const stats = statsByQuestion(courseHistory);
   const review = questions
-    .map((question) => ({ question, ...statsFor(courseHistory, question) }))
-    .filter((stats) => stats.wrong > 0)
+    .flatMap((question) => {
+      const summary = stats.get(questionKey(question));
+      return summary?.wrong ? [{ question, ...summary }] : [];
+    })
     .sort((a, b) => b.wrong - a.wrong);
   const answerCount = courseHistory.length;
   const rate = answerCount

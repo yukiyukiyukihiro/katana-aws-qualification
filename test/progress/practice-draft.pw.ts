@@ -69,7 +69,10 @@ test('consented guest study restores an unsent answer after reload and clears it
           page
             .locator('input[name="answer"]')
             .evaluateAll(
-              (inputs, value) => inputs.some((input) => input.value === value && input.checked),
+              (inputs, value) =>
+                inputs.some(
+                  (input) => input instanceof HTMLInputElement && input.value === value && input.checked,
+                ),
               answerValue,
             ),
         )
@@ -83,8 +86,13 @@ test('consented guest study restores an unsent answer after reload and clears it
       page.locator('section[aria-labelledby="question-title"]').getByRole('status'),
     ).toBeVisible();
     await expect.poll(() => savedDraft(page)).toBeUndefined();
-    const startedWaiting = await page.evaluate(() => performance.now());
-    await page.waitForFunction((start) => performance.now() >= start + 3000, startedWaiting);
+    await page.locator('.course-nav').getByRole('button', { name: '誤回答', exact: true }).click();
+    await expect(page).toHaveURL(/mode=review/);
+    await page.locator('.course-nav').getByRole('button', { name: '学ぶ', exact: true }).click();
+    await expect(
+      page.locator('section[aria-labelledby="question-title"]').getByRole('status'),
+    ).toBeVisible();
+    expect(await savedDraft(page)).toBeUndefined();
     await page.reload();
     await expect(page.locator('#question-title')).toHaveCount(0);
     await expect(page.getByRole('button', { name: '学習を始める', exact: true })).toBeVisible();

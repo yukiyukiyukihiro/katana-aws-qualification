@@ -1,15 +1,14 @@
 import { useRef, useState } from 'react';
 import type { Message } from '../messages';
 import { usePreferences } from '../preferences';
-import {
-  calendarDeliveryProblem,
-  calendarPreviewError,
-  deliveryOutcomeMessage,
-} from './calendarConnectionOutcome';
+import { calendarDeliveryProblem, calendarPreviewError } from './calendarConnectionOutcome';
 import type { previewPlanCalendar } from './calendarPreview';
 import { type CalendarRegistrationProps, registrationSchedule } from './calendarRegistrationHelpers';
 import type { CalendarDeliveryOutcome } from './connectedCalendarClient';
 import { browserIanaTimeZone, validIanaTimeZone } from './connectedCalendarResponse';
+import { CalendarRegistrationItems } from './CalendarRegistrationItems';
+import { CalendarRegistrationHeader } from './CalendarRegistrationHeader';
+
 export function CalendarRegistration({
   client,
   destination,
@@ -77,11 +76,6 @@ export function CalendarRegistration({
     }
   }
   const schedule = registrationSchedule(locale, review, request.mode);
-  const destinationReview = (
-    <p>
-      <strong>{t('learningPlanCalendarReviewDestination', { destination })}</strong>
-    </p>
-  );
   const canRetry = results?.some(
     ({ status }) => status === 'retryable' || (status === 'unknown' && request.provider === 'google'),
   );
@@ -89,64 +83,27 @@ export function CalendarRegistration({
     <section className="layout-stack" aria-busy={busy}>
       {problem && <p role="alert">{t(problem)}</p>}
       {busy && <p role="status">{t('learningPlanCalendarRegistering')}</p>}
+      <CalendarRegistrationHeader
+        destination={destination}
+        timedZone={
+          review && schedule && request.mode.kind === 'timed' ? request.mode.timeZone : undefined
+        }
+        timeZone={destinationTimeZone}
+        invalid={invalidTimeZone}
+        onChange={setDestinationTimeZone}
+      />
       {!review || !schedule ? (
-        <>
-          {destinationReview}
-          {outlookAllDay && invalidTimeZone && (
-            <label>
-              {t('learningPlanCalendarTimeZone')}
-              <input
-                type="text"
-                value={destinationTimeZone}
-                onChange={(event) => setDestinationTimeZone(event.target.value)}
-                aria-invalid={invalidTimeZone}
-                autoComplete="off"
-                spellCheck={false}
-              />
-            </label>
-          )}
-          <button
-            type="button"
-            className="primary"
-            disabled={unavailable || invalidTimeZone || !input.selected.size}
-            onClick={() => void confirm()}
-          >
-            {t('learningPlanCalendarActions')}
-          </button>
-        </>
+        <button
+          type="button"
+          className="primary"
+          disabled={unavailable || invalidTimeZone || !input.selected.size}
+          onClick={() => void confirm()}
+        >
+          {t('learningPlanCalendarActions')}
+        </button>
       ) : (
         <>
-          {destinationReview}
-          {request.mode.kind === 'timed' && <p>{request.mode.timeZone}</p>}
-          {outlookAllDay && invalidTimeZone && (
-            <label>
-              {t('learningPlanCalendarTimeZone')}
-              <input
-                type="text"
-                value={destinationTimeZone}
-                onChange={(event) => setDestinationTimeZone(event.target.value)}
-                aria-invalid={invalidTimeZone}
-                autoComplete="off"
-                spellCheck={false}
-              />
-            </label>
-          )}
-          <ul className="plan-calendar-items">
-            {review.map(({ item, interval }) => {
-              const result = results?.find(({ activityId }) => activityId === item.id);
-              const when =
-                interval.kind === 'timed'
-                  ? schedule.formatRange(interval.start, interval.end)
-                  : schedule.format(new Date(`${interval.start}T00:00:00Z`));
-              return (
-                <li key={item.id}>
-                  <strong>{item.title}</strong>
-                  <small>{when}</small>
-                  {result && <small role="status">{t(deliveryOutcomeMessage(result))}</small>}
-                </li>
-              );
-            })}
-          </ul>
+          <CalendarRegistrationItems review={review} results={results} schedule={schedule} />
           <div className="plan-calendar-selection">
             {(!results || canRetry) && (
               <button

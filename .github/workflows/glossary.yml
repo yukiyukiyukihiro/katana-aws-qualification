@@ -6,6 +6,9 @@ on:
       - 'src/glossary*'
       - 'src/locales/**'
       - 'src/preferences.tsx'
+      - 'src/browserDictionary.ts'
+      - 'src/useLocaleNavigation.ts'
+      - 'test/questions/locale-dictionary-error.pw.ts'
       - 'src/style.css'
       - 'test/glossary/**'
       - 'test/questions/saa-calibrated.pw.ts'
@@ -38,4 +41,5 @@ jobs:
       - run: bun run check
       - run: bunx playwright install --with-deps chromium
       - run: bunx playwright test --config test/glossary/playwright.config.ts
+      - run: bunx playwright test -c test/questions/playwright.config.ts test/questions/locale-dictionary-error.pw.ts
       - run: bunx playwright test -c playwright.saa-calibration.config.ts

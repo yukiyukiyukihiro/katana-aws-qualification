@@ -3,87 +3,11 @@ import { createRoot } from 'react-dom/client';
 import type { AccountAuth, AuthState } from '../../src/auth/types';
 import { CalendarProviderConnections } from '../../src/learningPlan/CalendarProviderConnections';
 import { setMockAuth } from '../calendar-login-provider/mockAuthContext';
+import { scenarios, type Scenario } from './provider-scenarios';
 import { StaleRegistration } from './stale-registration';
 
 const service = { getAccessToken: async () => 'test-token' } as unknown as AccountAuth;
 const calls: string[] = [];
-const scenarios = {
-  one: [
-    {
-      provider: 'google',
-      available: true,
-      connected: true,
-      connection: { connectionId: 'g', revision: 1 },
-    },
-    { provider: 'outlook', available: true, connected: false },
-  ],
-  google: [
-    {
-      provider: 'google',
-      available: true,
-      connected: true,
-      connection: { connectionId: 'g', revision: 1 },
-    },
-    {
-      provider: 'outlook',
-      available: true,
-      connected: true,
-      connection: { connectionId: 'o', revision: 1 },
-    },
-  ],
-  github: [
-    { provider: 'google', available: true, connected: false },
-    { provider: 'outlook', available: true, connected: false },
-  ],
-  multiple: [
-    {
-      provider: 'google',
-      available: true,
-      connected: true,
-      connection: { connectionId: 'g', revision: 1 },
-    },
-    { provider: 'outlook', available: true, connected: false },
-  ],
-  retry: [
-    {
-      provider: 'google',
-      available: true,
-      connected: true,
-      connection: { connectionId: 'g', revision: 1 },
-    },
-    { provider: 'outlook', available: true, connected: false },
-  ],
-  reauth: [
-    {
-      provider: 'google',
-      available: true,
-      connected: true,
-      reauthorization: true,
-      connection: { connectionId: 'g', revision: 1 },
-    },
-    { provider: 'outlook', available: true, connected: false },
-  ],
-  ownerReauth: [
-    {
-      provider: 'google',
-      available: true,
-      connected: false,
-      reauthorization: true,
-      retained: { connectionId: 'g', revision: 2 },
-    },
-    { provider: 'outlook', available: false, connected: false },
-  ],
-  stale: [
-    {
-      provider: 'google',
-      available: true,
-      connected: true,
-      connection: { connectionId: 'g', revision: 1 },
-    },
-    { provider: 'outlook', available: true, connected: false },
-  ],
-} as const;
-type Scenario = keyof typeof scenarios | 'stale-missing' | 'stale-multiple';
 declare global {
   interface Window {
     providerHarness: { scenario(value: Scenario): void; calls: string[] };

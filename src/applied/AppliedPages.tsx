@@ -1,7 +1,7 @@
 import { lazy } from 'react';
 import { termAnchor } from '../glossaryAnchor';
 import { type Locale, localePath } from '../locales.ts';
-import { messages } from '../messages';
+import { dictionaryFor } from '#locale-dictionary';
 import { AppliedCaseArticle } from './AppliedCaseArticle';
 import { AppliedCaseSlides } from './AppliedCaseSlides';
 import { AppliedDirectoryPage } from './AppliedDirectoryPage';
@@ -70,7 +70,7 @@ export default function AppliedPages({
       back={{ href: localePath(locale, appliedIndexPage), label: directory.title }}
       slides={{ href: appliedSlideHref(articleHref), label: appliedSlideCopy(locale).open }}
       services={services}
-      servicesLabel={messages[locale].appliedPrerequisiteServices}
+      servicesLabel={dictionaryFor(locale).appliedPrerequisiteServices}
       foundations={entry.prerequisites.map(({ slug, title }) => ({
         href: localePath(locale, `study/fundamentals/${slug}`),
         label: title,

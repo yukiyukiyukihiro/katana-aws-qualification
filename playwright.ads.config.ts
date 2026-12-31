@@ -8,7 +8,8 @@ export default defineConfig({
   reporter: [['list'], ['json', { outputFile: 'test-results/ads/results.json' }]],
   use: { baseURL: 'http://127.0.0.1:4193' },
   webServer: {
-    command: 'VITE_ADSENSE_SERVING=1 bun run build && bunx vite preview --host 127.0.0.1 --port 4193 --strictPort',
+    command:
+      'VITE_ADSENSE_SERVING=1 bun run build && bunx vite preview --host 127.0.0.1 --port 4193 --strictPort',
     url: 'http://127.0.0.1:4193',
     reuseExistingServer: false,
     timeout: 300000,

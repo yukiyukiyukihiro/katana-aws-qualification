@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
 import { Announcements } from '../../announcements/Announcements';
 import { savedPlanAlignment } from '../../learningPlan/savedPlanAlignment';
-import { localePath } from '../../locales';
 import { MilestonesPanel } from '../../milestones/MilestonesPanel';
 import { useMilestones } from '../../milestones/useMilestones';
 import { PageIntro } from '../../PageIntro';
@@ -21,6 +20,12 @@ import {
 } from './dashboardPresentation';
 import './dashboard.css';
 import './dashboard-recommendation.css';
+import {
+  DashboardAccountPitch,
+  DashboardConsentNotice,
+  DashboardHeading,
+} from './DashboardGuestNotices';
+import { DashboardPendingNotices } from './DashboardPendingNotices';
 
 export function DashboardView(props: DashboardViewProps) {
   const { locale, t } = usePreferences();
@@ -71,35 +76,14 @@ export function DashboardView(props: DashboardViewProps) {
   return (
     <main id="main" className="shell dashboard-page">
       <PageIntro>
-        <header className="dashboard-heading">
-          <h1>{t('dashboardTitle')}</h1>
-          <div className="dashboard-identity-row">
-            <p className="dashboard-source">
-              {props.owner === 'member' ? t('progressAccountSource') : t('progressGuestSource')}
-            </p>
-            {props.owner === 'guest' && !props.consented && (
-              <a href={localePath(locale, 'login')}>{t('accountCreateCta')}</a>
-            )}
-          </div>
-        </header>
+        <DashboardHeading locale={locale} owner={props.owner} consented={props.consented} />
       </PageIntro>
       {!props.consented && props.owner === 'guest' && (
-        <section className="notice dashboard-consent">
-          <p>{t('dashboardConsent')}</p>
-          {!props.storageControl && (
-            <button type="button" onClick={props.onConsent}>
-              {t('progressStorageAllow')}
-            </button>
-          )}
-          <div className="dashboard-action-links">
-            <a className="primary" href={localePath(locale, 'study/fundamentals')}>
-              {t('dashboardRecommendationStart')}
-            </a>
-            <a className="dashboard-secondary-action" href={localePath(locale, 'dashboard/plan')}>
-              {t('learningPlanTitle')}
-            </a>
-          </div>
-        </section>
+        <DashboardConsentNotice
+          locale={locale}
+          storageControl={props.storageControl}
+          onConsent={props.onConsent}
+        />
       )}
       {allowed && (
         <div className="dashboard-recommendations">
@@ -119,21 +103,13 @@ export function DashboardView(props: DashboardViewProps) {
           <DashboardControls {...props} facets={facets} density={density} onDensity={changeDensity} />
         )}
       </div>
-      {allowed && props.pendingLearning && (
-        <p className="notice" role="status">
-          {t('dashboardPending')}{' '}
-          <a href={localePath(locale, 'study/fundamentals')}>{t('dashboardPendingReview')}</a>
-        </p>
-      )}
-      {allowed && props.syncUnreadable && (
-        <p className="notice" role="alert">
-          {t('dashboardPendingReadFailed')}
-        </p>
-      )}
-      {allowed && props.dirty && (
-        <p className="notice" role="status">
-          {t('dashboardUnsaved')}
-        </p>
+      {allowed && (
+        <DashboardPendingNotices
+          locale={locale}
+          pending={props.pendingLearning}
+          unreadable={props.syncUnreadable}
+          dirty={props.dirty}
+        />
       )}
       {allowed && (
         <section className="dashboard-detail-section" aria-labelledby="dashboard-details-title">
@@ -161,18 +137,7 @@ export function DashboardView(props: DashboardViewProps) {
         </section>
       )}
       <Announcements />
-      {props.owner === 'guest' && props.consented && (
-        <aside className="card dashboard-account-pitch">
-          <div>
-            <p className="eyebrow">{t('accountBenefitsEyebrow')}</p>
-            <h2>{t('accountBenefitsTitle')}</h2>
-            <p>{t('accountBenefitSync')}</p>
-          </div>
-          <a className="primary" href={localePath(locale, 'login')}>
-            {t('accountCreateCta')}
-          </a>
-        </aside>
-      )}
+      {props.owner === 'guest' && props.consented && <DashboardAccountPitch locale={locale} />}
     </main>
   );
 }

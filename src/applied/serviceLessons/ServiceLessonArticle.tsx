@@ -1,6 +1,6 @@
 import { GlossaryLinks } from '../../GlossaryLinks';
 import { type Locale, localePath } from '../../locales';
-import { messages } from '../../messages';
+import { dictionaryFor } from '#locale-dictionary';
 import studyCopy from '../../qualificationLearning/copy.json' with { type: 'json' };
 import { AppliedArticleHeader } from '../AppliedCaseArticle';
 import { appliedIndexPage, appliedSlideHref } from '../routes';
@@ -69,7 +69,7 @@ export function ServiceLessonArticle({
         </nav>
         {lesson.relatedCases.length > 0 && (
           <nav className="applied-case-section" aria-labelledby="related-practice-cases">
-            <h2 id="related-practice-cases">{messages[locale].appliedRelatedPractice}</h2>
+            <h2 id="related-practice-cases">{dictionaryFor(locale).appliedRelatedPractice}</h2>
             <ul className="applied-case-sections">
               {lesson.relatedCases.map(({ id, title }) => (
                 <li key={id}>

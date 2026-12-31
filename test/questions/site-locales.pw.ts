@@ -7,6 +7,9 @@ for (const locale of locales) {
     page,
   }) => {
     const errors: string[] = [];
+    page.on('console', (message) => {
+      if (message.type() === 'error' && message.text().includes('use()')) errors.push(message.text());
+    });
     page.on('pageerror', (error) => errors.push(error.message));
     await page.goto(localePath(locale, ''));
     const dictionary = messages[locale];

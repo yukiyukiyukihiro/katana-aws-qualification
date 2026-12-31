@@ -4,7 +4,6 @@ import {
   practiceDraftKey,
   readPracticeDraft,
   removePracticeDraft,
-  removePracticeDrafts,
   writePracticeDraft,
 } from './practiceSessionDraft';
 import type { ProgressOwner } from './progress/types';
@@ -22,7 +21,6 @@ export function usePracticeSessionDraft(
   const draftKey = practiceDraftKey(owner, certificationId, mode);
   const hydratedDraft = useRef<string | undefined>(undefined);
   const pendingHydration = useRef<string | undefined>(undefined);
-  const skipWrite = useRef<string | undefined>(undefined);
 
   useEffect(() => {
     if (!enabled || !owner || !questions.length || !draftKey || hydratedDraft.current === draftKey)
@@ -37,21 +35,10 @@ export function usePracticeSessionDraft(
       if (pendingHydration.current === draftKey) pendingHydration.current = undefined;
       return;
     }
-    if (skipWrite.current === draftKey) {
-      skipWrite.current = undefined;
-      return;
-    }
     if (session) writePracticeDraft(owner, certificationId, mode, session);
   }, [certificationId, draftKey, enabled, mode, owner, session]);
 
   return {
-    clear: () => {
-      skipWrite.current = draftKey;
-      removePracticeDraft(owner, certificationId, mode);
-    },
-    clearAll: () => {
-      skipWrite.current = draftKey;
-      removePracticeDrafts(owner, certificationId);
-    },
+    clear: () => removePracticeDraft(owner, certificationId, mode),
   };
 }

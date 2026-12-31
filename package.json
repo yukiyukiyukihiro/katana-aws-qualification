@@ -2,6 +2,12 @@
   "name": "katana-aws-qualification",
   "version": "1.0.0",
   "description": "",
+  "imports": {
+    "#locale-dictionary": {
+      "browser": "./src/browserDictionary.ts",
+      "default": "./src/messages.ts"
+    }
+  },
   "scripts": {
     "account:integration": "bun scripts/run-account-merge-integration.ts",
     "account:owner-shadow-ops": "KAQ_ACCOUNT_POSTGRES_IMAGE=postgres:17-alpine bun scripts/run-account-merge-integration.ts",
@@ -25,16 +31,17 @@
     "build": "bun scripts/generate-applied-service-catalog.ts --check && bun scripts/fundamentals-delivery/generate.ts --check && bun scripts/fundamentals-seed.ts --check && node scripts/render-question-index.ts && tsc --noEmit && vite build && node scripts/render-routes.ts && bun scripts/render-certification-overview.tsx && bun scripts/fundamentals-route-build.ts && node scripts/check-certification-overview-build.ts && node scripts/check-account-build.ts && node scripts/check-landing-build.ts && node scripts/check-applied-build.ts && node scripts/check-qualification-learning-build.ts && node scripts/check-image-build.ts && node scripts/check-sitemap-visibility.ts",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
-    "lint": "biome lint . --error-on-warnings && bun run i18n:typecheck && bun run i18n:check && bun run i18n:content",
+    "lines:check": "bun scripts/source-length.ts --project",
+    "lint": "biome lint . --error-on-warnings && bun run lines:check && bun run i18n:typecheck && bun run i18n:check && bun run i18n:content",
     "format:check": "biome format .",
     "i18n:check": "node scripts/check-locales.ts",
     "quality:questions": "bun scripts/score-qualification.ts",
     "content:check": "bun run quality:questions && node scripts/check-questions.ts && bun scripts/generate-learning-plan-completion-sources.ts --check && bun run audit:fundamentals --partial",
     "fundamentals:check": "bun scripts/check-fundamentals.ts",
     "research:aws": "bun scripts/collect-aws-research.ts",
-    "duplicates:check": "jscpd src scripts --format typescript,tsx --cross-formats typescript,tsx --min-lines 10 --min-tokens 70 --similarity=0.90 --min-nodes 55 --fail-on-empty --exit-code 1",
+    "duplicates:check": "jscpd src scripts api --format typescript,tsx --cross-formats typescript,tsx --min-lines 10 --min-tokens 70 --similarity=0.90 --min-nodes 55 --fail-on-empty --exit-code 1",
     "architecture:check": "node scripts/check-architecture.ts",
-    "data:typecheck": "tsc --ignoreConfig --noEmit --strict --allowImportingTsExtensions --module ESNext --moduleResolution Bundler --target ES2023 --lib ES2023,DOM,DOM.Iterable --types node,bun --jsx react-jsx --resolveJsonModule scripts/run-pr254-draft-current-migration.ts test/progress/pr254-draft-seed.ts scripts/run-data-integration.ts scripts/saa-c03-revision-321.test.ts",
+    "data:typecheck": "tsc --ignoreConfig --noEmit --strict --allowImportingTsExtensions --module ESNext --moduleResolution Bundler --target ES2023 --lib ES2023,DOM,DOM.Iterable --types node,bun --jsx react-jsx --resolveJsonModule scripts/run-pr254-draft-current-migration.ts test/progress/pr254-draft-seed.ts scripts/run-data-integration.ts scripts/saa-c03-revision-321.test.ts scripts/practice-*.test.ts scripts/progress-guest-reset-consent.test.ts && tsc -p test/progress/tsconfig.practice.json",
     "check": "bun run data:typecheck && bun run lint && bun run format:check && bun run i18n:check && bun run i18n:hardcode && bun run duplicates:check && bun run architecture:check && bun run content:check && bun run fundamentals:check && bun run audit:qualification-inventory --check && bun run test && bun run build",
     "data:integration": "bun scripts/run-data-integration.ts",
     "data:pr207-audit-cleanup:integration": "bun scripts/verify-pr207-audit-function-cleanup.ts",

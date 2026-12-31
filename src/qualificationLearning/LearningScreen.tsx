@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useAccount } from '../auth/AuthContext';
 import { type Locale, localePath } from '../locales';
-import { messages } from '../messages';
+import { dictionaryFor } from '#locale-dictionary';
 import studyCopy from './copy.json' with { type: 'json' };
 import { LearningArticle, LearningDirectory, type LearningRoute } from './LearningViews';
 import { studyUnitLoader } from './loadStudyUnit';
@@ -16,7 +16,7 @@ type View = { mode: 'loading' | 'failed' } | { mode: 'ready'; unit: StudyUnit; c
 function UnitScreen({ route, locale, requestedStep }: ScreenProps) {
   const { state: auth } = useAccount();
   const [view, setView] = useState<View>({ mode: 'loading' });
-  const copy = messages[locale];
+  const copy = dictionaryFor(locale);
   const path = `./content/${route.courseId}/${locale}/${route.unitId}.json`;
 
   useEffect(() => {

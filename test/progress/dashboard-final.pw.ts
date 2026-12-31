@@ -21,7 +21,8 @@ test('fundamentals final result and dashboard keep final-test scope separate', a
     await setRealSession(page, session);
     await page.reload();
     const necessary = page.getByRole('button', { name: '必要なもののみ', exact: true });
-    if (await necessary.isVisible()) await necessary.click();
+    await necessary.click();
+    await expect(necessary).toBeHidden();
     await lessonCatalogCard(page, asset).getByRole('link').click();
     await acceptTermsIfNeeded(page);
     await walkLessonReading(page, asset);

@@ -6,7 +6,6 @@ import {
   contentVersion,
   createSession,
   currentCatalogMigrations,
-  databaseQuery,
   importSource,
   initialGuestLesson,
   migration,
@@ -16,6 +15,7 @@ import {
   stopCandidateDatabase,
   unitId,
 } from './verify-guest-import-production-catalog-fixture.ts';
+import { verifyReachability } from './verify-pr225-p2-reachability.ts';
 
 const failures: string[] = [];
 const check = async (label: string, operation: () => Promise<void>) => {
@@ -73,20 +73,19 @@ try {
   `);
   await check('final cursor persists when navigating backwards', async () => {
     const question = asset.finalQuestions[0];
-    const result = await client(cursorMember.user.id).rpc(
-      'save_fundamentals_final_response_current_candidate',
-      {
-        p_session_id: cursorSessionId,
-        p_expected_revision: 0,
-        p_position: 0,
-        p_question_ref: lessonQuestionRef(question),
-        p_selected: question.correct,
-        p_expected_generation: 0,
-        p_receipt_id: 'd6000000-0000-4000-8000-000000000003',
-        p_duration_ms: 10,
-        p_cursor_position: 2,
-      },
-    );
+    const result = await client(cursorMember.user.id).rpc<{
+      snapshot: { legacy: { finalSessions: Record<string, { position: number }> } };
+    }>('save_fundamentals_final_response_current_candidate', {
+      p_session_id: cursorSessionId,
+      p_expected_revision: 0,
+      p_position: 0,
+      p_question_ref: lessonQuestionRef(question),
+      p_selected: question.correct,
+      p_expected_generation: 0,
+      p_receipt_id: 'd6000000-0000-4000-8000-000000000003',
+      p_duration_ms: 10,
+      p_cursor_position: 2,
+    });
     assert.equal(result.snapshot.legacy.finalSessions[cursorSessionId].position, 2);
   });
 
@@ -122,45 +121,7 @@ try {
     assert.equal((await snapshot(versionMember.user.id)).sessions.length, 0);
   });
 
-  const stepMember = await createSession('p2-step-reachability');
-  const stepClient = client(stepMember.user.id);
-  await stepClient.rpc('initialize_learning_state', {});
-  await stepClient.rpc('ensure_fundamentals_progress_current_candidate_for_current_user', {
-    p_unit_id: unitId,
-    p_content_version: contentVersion,
-    p_generation: 0,
-  });
-  const requiredSteps = JSON.parse(
-    databaseQuery(
-      `select jsonb_agg(value order by (value->>'position')::integer) from jsonb_array_elements((select plan from public.published_fundamentals_catalogs where unit_id = '${unitId}' and content_version = '${contentVersion}')) entry(value) where coalesce((value->>'required')::boolean, false) and value->>'kind' <> 'final'`,
-    ),
-  ) as Array<{ id: string; kind: 'slide' | 'checkpoint' }>;
-  const skipped = requiredSteps[1];
-  if (!skipped) throw new Error('production catalog has no second required step');
-  await check('noncontiguous step is rejected without mutation', async () => {
-    let error: unknown;
-    try {
-      await stepClient.rpc('record_fundamentals_step_current_candidate', {
-        p_unit_id: unitId,
-        p_content_version: contentVersion,
-        p_kind: skipped.kind,
-        p_step_id: skipped.id,
-        p_selected: skipped.kind === 'checkpoint' ? [] : null,
-        p_expected_revision: 0,
-        p_expected_generation: 0,
-        p_receipt_id: 'd6000000-0000-4000-8000-000000000001',
-        p_duration_ms: 10,
-      });
-    } catch (caught) {
-      error = caught;
-    }
-    assert.ok(error);
-    assert.match(String(error), /not yet reachable/);
-    const current = await snapshot(stepMember.user.id);
-    assert.deepEqual(current.progress.completedSlideIds, []);
-    assert.deepEqual(current.progress.completedCheckpointIds, []);
-    assert.equal(current.progress.furthestPlanPosition, 0);
-  });
+  await check('noncontiguous step is rejected without mutation', verifyReachability);
 
   if (failures.length > 0) {
     console.error(JSON.stringify({ status: 'failed', failures }, null, 2));

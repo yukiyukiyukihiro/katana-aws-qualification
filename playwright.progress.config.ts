@@ -35,8 +35,7 @@ export default defineConfig({
     env: {
       VITE_SUPABASE_PUBLISHABLE_KEY: fixtureKey('anon'),
       VITE_SUPABASE_URL: gatewayOrigin,
-      VITE_FUNDAMENTALS_CURRENT_CANDIDATE:
-        process.env.VITE_FUNDAMENTALS_CURRENT_CANDIDATE ?? 'false',
+      VITE_FUNDAMENTALS_CURRENT_CANDIDATE: process.env.VITE_FUNDAMENTALS_CURRENT_CANDIDATE ?? 'false',
     },
     reuseExistingServer: false,
     url: appOrigin,

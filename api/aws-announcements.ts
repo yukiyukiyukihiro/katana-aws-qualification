@@ -1,4 +1,7 @@
-import { type AwsAnnouncementPage, newestAnnouncements } from '../src/announcements/announcementTypes.ts';
+import {
+  type AwsAnnouncementPage,
+  newestAnnouncements,
+} from '../src/announcements/announcementTypes.ts';
 import {
   awsAnnouncementLink,
   awsAnnouncementLocale,
@@ -21,8 +24,13 @@ export async function GET(request: Request) {
   const page = Number(raw);
   const requestedYear = searchParams.get('year');
   const year = requestedYear === null ? undefined : Number(requestedYear);
-  if (requestedYear !== null && (!/^\d{4}$/u.test(requestedYear) ||
-    year === undefined || year < firstAwsAnnouncementYear || year > new Date().getUTCFullYear())) {
+  if (
+    requestedYear !== null &&
+    (!/^\d{4}$/u.test(requestedYear) ||
+      year === undefined ||
+      year < firstAwsAnnouncementYear ||
+      year > new Date().getUTCFullYear())
+  ) {
     return new Response(null, { status: 400 });
   }
   try {
@@ -32,19 +40,33 @@ export async function GET(request: Request) {
     });
     if (!upstream.ok) return new Response(null, { status: 502 });
     const { items, metadata } = (await upstream.json()) as AwsDirectory;
-    const entries = newestAnnouncements(items.flatMap(({ item }) => {
-      const { headline, headlineUrl, postDateTime } = item?.additionalFields ?? {};
-      if (
-        typeof headline !== 'string' || !headline.trim() ||
-        typeof headlineUrl !== 'string' ||
-        !/^\/about-aws\/whats-new\/\d{4}\/\d{2}\/(?:\d{2}\/)?[a-z0-9-]+\/?$/iu.test(headlineUrl) ||
-        typeof postDateTime !== 'string' || !Number.isFinite(Date.parse(postDateTime))
-      ) return [];
-      return [{ tag: 'aws', title: headline.trim(), publishedAt: postDateTime, href: awsAnnouncementLink(locale, headlineUrl) }];
-    }));
+    const entries = newestAnnouncements(
+      items.flatMap(({ item }) => {
+        const { headline, headlineUrl, postDateTime } = item?.additionalFields ?? {};
+        if (
+          typeof headline !== 'string' ||
+          !headline.trim() ||
+          typeof headlineUrl !== 'string' ||
+          !/^\/about-aws\/whats-new\/\d{4}\/\d{2}\/(?:\d{2}\/)?[a-z0-9-]+\/?$/iu.test(headlineUrl) ||
+          typeof postDateTime !== 'string' ||
+          !Number.isFinite(Date.parse(postDateTime))
+        )
+          return [];
+        return [
+          {
+            tag: 'aws',
+            title: headline.trim(),
+            publishedAt: postDateTime,
+            href: awsAnnouncementLink(locale, headlineUrl),
+          },
+        ];
+      }),
+    );
     const payload: AwsAnnouncementPage = {
       entries,
-      hasNext: items.length === awsAnnouncementPageSize && (page + 1) * awsAnnouncementPageSize < metadata.totalHits,
+      hasNext:
+        items.length === awsAnnouncementPageSize &&
+        (page + 1) * awsAnnouncementPageSize < metadata.totalHits,
     };
     return Response.json(payload, {
       headers: { 'Cache-Control': 'public, max-age=300, s-maxage=1800, stale-while-revalidate=3600' },

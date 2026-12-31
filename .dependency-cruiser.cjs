@@ -11,7 +11,7 @@ module.exports = {
     {
       name: 'no-circular-dependencies',
       severity: 'error',
-      from: { path: '^src/' },
+      from: { path: '^(src|api)/' },
       to: { circular: true },
     },
     {
@@ -23,7 +23,7 @@ module.exports = {
     {
       name: 'source-does-not-import-entry-or-scripts',
       severity: 'error',
-      from: { path: '^src/' },
+      from: { path: '^(src|api)/' },
       to: { path: '^(src/main\\.tsx$|scripts/)' },
     },
     {

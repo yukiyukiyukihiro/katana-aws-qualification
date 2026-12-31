@@ -24,3 +24,10 @@ export const messages = {
   es,
   it,
 } satisfies Record<Locale, Record<Message, string>>;
+
+export function dictionaryFor(locale: Locale) {
+  return messages[locale];
+}
+
+export const useDictionary: (locale: Locale, attempt?: object) => Record<Message, string> =
+  dictionaryFor;

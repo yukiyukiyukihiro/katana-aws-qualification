@@ -13,11 +13,10 @@ test('a passing answer cannot offset an ambiguous or contradictory prompt', () =
   expect(vague.prompt).toBeLessThan(minimum);
   expect(vague.answer).toBeGreaterThanOrEqual(minimum);
   for (const tail of ['3つ選んでください。', 'どの組み合わせか。', '2つ選べ。3つ選べ。']) {
-    const prompt =
-      '本社には3つの拠点がある。プライベート接続を構成するために必要な変更はどれか。' + tail;
+    const prompt = `本社には3つの拠点がある。プライベート接続を構成するために必要な変更はどれか。${tail}`;
     expect(assess({ ...multi, prompt }, multi, 'ja').pass).toBe(false);
   }
-  expect(assess({ ...single, prompt: single.prompt + '2つ選んでください。' }, single, 'ja').pass).toBe(
+  expect(assess({ ...single, prompt: `${single.prompt}2つ選んでください。` }, single, 'ja').pass).toBe(
     false,
   );
 });

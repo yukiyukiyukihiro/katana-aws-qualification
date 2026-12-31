@@ -1,9 +1,9 @@
 import { appliedDirectory, appliedIndexPage } from './applied/routes.ts';
 import { type Locale, localePath } from './locales.ts';
-import { messages } from './messages.ts';
+import { dictionaryFor } from '#locale-dictionary';
 
 export function StudyEntryCards({ locale, headingLevel = 2 }: { locale: Locale; headingLevel?: 2 | 3 }) {
-  const copy = messages[locale];
+  const copy = dictionaryFor(locale);
   const entries = [
     { page: 'study/fundamentals', title: copy.learnFundamentals, description: copy.fundamentalsEntry },
     { page: appliedIndexPage, ...appliedDirectory(locale) },

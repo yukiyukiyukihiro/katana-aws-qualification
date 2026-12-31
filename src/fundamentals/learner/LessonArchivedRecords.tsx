@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { usePreferences } from '../../preferences';
 import type { DeliveryIndexAsset } from '../delivery/artifactTypes';
 import { lessonPath } from '../delivery/navigation';
@@ -7,11 +7,7 @@ import type { ArchivedLessonRecord } from '../state/archivedRecords';
 import { isLessonConflict } from '../state/isLessonConflict';
 import type { LessonServices } from '../state/services';
 
-type ArchivedRecordView = {
-  currentUnit?: DeliveryIndexAsset['units'][number];
-  resumeAvailable: boolean;
-  record: ArchivedLessonRecord;
-};
+import { useArchivedRecordViews } from './useArchivedRecordViews';
 
 export function LessonArchivedRecords({
   services,
@@ -25,35 +21,12 @@ export function LessonArchivedRecords({
   onRefresh: () => void;
 }) {
   const { t, locale } = usePreferences();
-  const [loaded, setLoaded] = useState<{
-    source: ArchivedLessonRecord[];
-    records: ArchivedRecordView[];
-  }>();
+  const records = useArchivedRecordViews(services, index, archived, locale);
   const [sync, setSync] = useState<{
     services: LessonServices;
     key: string;
     state: 'saving' | 'failed' | 'conflict';
   }>();
-  useEffect(() => {
-    if (!archived) return;
-    let current = true;
-    const currentUnits = new Map(index.units.map((unit) => [unit.unitId, unit]));
-    const views = archived.map(async (record) => {
-      const currentUnit = currentUnits.get(record.unit.unitId);
-      try {
-        await services.assets.unit(record.unit.unitId, record.unit.contentVersion, locale);
-        return { record, currentUnit, resumeAvailable: true };
-      } catch {
-        return { record, currentUnit, resumeAvailable: false };
-      }
-    });
-    void Promise.all(views).then((records) => {
-      if (current) setLoaded({ source: archived, records });
-    });
-    return () => {
-      current = false;
-    };
-  }, [services, locale, index, archived]);
   if (!archived)
     return (
       <section className="shell notice" aria-label={t('fundamentalsArchivedTitle')}>
@@ -63,7 +36,6 @@ export function LessonArchivedRecords({
         </button>
       </section>
     );
-  const records = loaded?.source === archived ? loaded.records : [];
   if (!records.length) return null;
   return (
     <details className="shell card lesson-archived-records">

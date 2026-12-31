@@ -14,11 +14,11 @@ function assertMigrationOrder(names: readonly string[]) {
 
 test('data migrations remain unique and timestamp ordered', () => {
   assertMigrationOrder(dataMigrations);
-  assertMigrationOrder(
-    readdirSync('supabase/migrations')
-      .filter((name) => name.endsWith('.sql'))
-      .sort(),
-  );
+  const files = readdirSync('supabase/migrations')
+    .filter((name) => name.endsWith('.sql'))
+    .sort();
+  assertMigrationOrder(files);
+  expect(dataMigrations).toEqual(files);
 });
 
 test('rejects different migration names with the same timestamp', () => {

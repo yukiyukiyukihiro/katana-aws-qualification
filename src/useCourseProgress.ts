@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createAsyncSubmissionGuard } from './asyncSubmissionGuard';
 import type { CoursePage } from './CourseNavigation';
 import { exportCourseHistory } from './courseHistoryExport';
@@ -6,7 +6,6 @@ import { type Attempt, getActiveProgressStore, resetHistory, saveAttempt } from 
 import type { Message } from './messages';
 import { localizePracticeSession, practiceMetrics, practiceQuestion } from './practiceSession';
 import { usePreferences } from './preferences';
-import { resetProgressWithDrafts } from './progress/storeReset';
 import { useLearningHistory } from './progress/useLearningHistory';
 import { type Question, questionKey } from './questions';
 import { randomizePracticeQuestions } from './randomization';
@@ -34,13 +33,12 @@ export function useCourseProgress(
   const mode = page === 'review' ? 'review' : 'study';
   const practice = useCoursePracticeSessions(owner, certificationId, mode, questions, resetVersion);
   const { session, setSession, updateSelection, updateElapsed, clearDraft, resetSessions } = practice;
-  const known = new Map(questions.map((item) => [questionKey(item), item]));
+  const known = useMemo(() => new Map(questions.map((item) => [questionKey(item), item])), [questions]);
   const current = session?.questions[session.index];
   const question = practiceQuestion(current, known);
-  const { courseIds, review, answerCount, rate } = practiceMetrics(
-    history,
-    [...known.values()],
-    archivedBank,
+  const { courseIds, review, answerCount, rate } = useMemo(
+    () => practiceMetrics(history, [...known.values()], archivedBank),
+    [history, known, archivedBank],
   );
   useEffect(() => {
     if (historyError) setNotice('historyFailed');
@@ -100,11 +98,9 @@ export function useCourseProgress(
   async function reset() {
     setBusy(true);
     try {
-      if (owner) await resetProgressWithDrafts(resetHistory, owner);
-      else await resetHistory();
+      await resetHistory();
       resetSessions();
       setHistory([]);
-      setSession(undefined);
       changePage('study', true);
       setNotice('resetDone');
     } catch {

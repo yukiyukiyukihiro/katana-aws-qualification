@@ -1,13 +1,15 @@
-import { createContext, type ReactNode, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, type ReactNode, useContext } from 'react';
+import { dictionaryFor, useDictionary } from '#locale-dictionary';
 import localeNames from './locale-names.json' with { type: 'json' };
-import { type Locale, localeForPath, localePath, locales } from './locales';
+import { type Locale, locales } from './locales';
 import { formatQuantityMessage } from './locales/quantity';
-import { type Message, messages } from './messages';
-import { routeAt } from './routes';
-import { guestLocaleKey, writeGuestPreference } from './sitePreferences/browserStorage';
+import type { Message } from './messages';
 import { useSitePreferences } from './sitePreferences/context';
 import type { SitePreferences } from './sitePreferences/repository';
 import { useSiteTheme } from './sitePreferences/useTheme';
+import { useLocaleNavigation } from './useLocaleNavigation';
+
+declare const __KAQ_LOAD_ERRORS__: Readonly<Record<Locale, string>>;
 
 type Translation = (key: Message, values?: Record<string, string | number>) => string;
 const Preferences = createContext<{
@@ -19,7 +21,7 @@ const Preferences = createContext<{
   changeTheme(theme: SitePreferences['theme']): void;
 }>({
   locale: 'en',
-  t: (key) => messages.en[key],
+  t: (key) => dictionaryFor('en')[key],
   changeLocale() {},
   theme: 'light',
   themeChoice: null,
@@ -27,65 +29,38 @@ const Preferences = createContext<{
 });
 
 export function PreferencesProvider({ children }: { children: ReactNode }) {
-  const site = useSitePreferences();
   const theme = useSiteTheme();
-  const [locale, setLocale] = useState(
-    () => routeAt(location.pathname)?.locale ?? localeForPath(location.pathname),
-  );
-  useEffect(() => {
-    const onPopState = () =>
-      setLocale(routeAt(location.pathname)?.locale ?? localeForPath(location.pathname));
-    window.addEventListener('popstate', onPopState);
-    return () => window.removeEventListener('popstate', onPopState);
-  }, []);
-  useEffect(() => {
-    document.documentElement.lang = locale;
-  }, [locale]);
-
-  const navigateLocale = useCallback(
-    (next: Locale) => {
-      if (next === locale) return;
-      const path = localePath(next, routeAt(location.pathname)?.page);
-      const localizedPath = routeAt(path)
-        ? path + location.search + location.hash
-        : localePath(next, 'study/questions');
-      history.pushState(null, '', localizedPath);
-      setLocale(next);
-    },
-    [locale],
-  );
-
-  useEffect(() => {
-    const preferred = site.values.locale;
-    if (
-      site.kind === 'member' &&
-      !site.loading &&
-      preferred &&
-      routeAt(location.pathname)?.page === 'dashboard'
-    )
-      navigateLocale(preferred);
-  }, [site.kind, site.loading, site.values.locale, navigateLocale]);
-
-  function changeLocale(next: Locale) {
-    if (site.disabled) return;
-    navigateLocale(next);
-    if (site.kind === 'member') site.save({ ...site.values, locale: next });
-    else if (site.kind === 'guest') writeGuestPreference(guestLocaleKey, next);
+  const { locale, changeLocale, failed } = useLocaleNavigation();
+  const dictionary = useDictionary(locale);
+  if (!dictionary) {
+    return (
+      <main className="shell" role="alert">
+        <button type="button" onClick={() => location.reload()}>
+          {__KAQ_LOAD_ERRORS__[locale]}
+        </button>
+      </main>
+    );
   }
-
   const t: Translation = (key, values = {}) => {
-    return formatQuantityMessage(locale, key, messages[locale][key], values).replace(
+    return formatQuantityMessage(locale, key, dictionary[key], values).replace(
       /\{(\w+)\}/g,
       (match, name: string) => (Object.hasOwn(values, name) ? String(values[name]) : match),
     );
   };
 
   return (
-    <Preferences.Provider value={{ locale, changeLocale, t, ...theme }}>{children}</Preferences.Provider>
+    <Preferences.Provider value={{ locale, changeLocale, t, ...theme }}>
+      {failed && <p role="alert">{t('accountActionFailed')}</p>}
+      {children}
+    </Preferences.Provider>
   );
 }
 
-export const usePreferences = () => useContext(Preferences);
+export function usePreferences() {
+  const preferences = useContext(Preferences);
+  useDictionary(preferences.locale);
+  return preferences;
+}
 
 export function SiteControls() {
   const { locale, changeLocale, t, theme, changeTheme } = usePreferences();
