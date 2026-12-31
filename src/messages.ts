@@ -29,4 +29,5 @@ export function dictionaryFor(locale: Locale) {
   return messages[locale];
 }
 
-export const useDictionary = dictionaryFor;
+export const useDictionary: (locale: Locale, attempt?: object) => Record<Message, string> =
+  dictionaryFor;

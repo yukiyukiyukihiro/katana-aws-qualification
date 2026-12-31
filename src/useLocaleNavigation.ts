@@ -13,7 +13,7 @@ export function useLocaleNavigation() {
   const site = useSitePreferences();
   const [locale, setLocale] = useState(currentLocale);
   const [request, setRequest] = useState<Request>();
-  const dictionary = useDictionary(request?.next ?? locale);
+  const dictionary = useDictionary(request?.next ?? locale, request);
 
   useEffect(() => {
     const onPopState = () => {

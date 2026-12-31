@@ -3,6 +3,11 @@ import { messages } from '../../src/messages';
 import { acceptTermsIfNeeded } from '../progress/course';
 
 test('offline language switch preserves an unsaved guest answer', async ({ page, context }) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error' && message.text().includes('use()')) errors.push(message.text());
+  });
   await page.goto('/ja/study/clf-c02/?mode=study');
   await page.getByRole('button', { name: messages.ja.cookieNecessary, exact: true }).click();
   await acceptTermsIfNeeded(page);
@@ -30,7 +35,12 @@ test('offline language switch preserves an unsaved guest answer', async ({ page,
   await expect(page.locator('#site-locale')).toHaveValue('ja');
   await expect(prompt).toHaveText(original);
   await expect(page.locator(`input[name=answer][value="${answer}"]`)).toBeChecked();
+  await page.locator('#site-locale').selectOption('fr');
+  await expect(page.locator('html')).toHaveAttribute('lang', 'fr');
+  await expect(page.getByRole('alert')).toHaveCount(0);
+  await expect(page.locator(`input[name=answer][value="${answer}"]`)).toBeChecked();
   await page.locator('#site-locale').selectOption('en');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  expect(errors).toEqual([]);
   await expect(page.locator(`input[name=answer][value="${answer}"]`)).toBeChecked();
 });
