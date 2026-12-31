@@ -1,5 +1,5 @@
 import type { Locale } from '../locales.ts';
-import { type AppliedCaseCatalog, appliedCaseIds, appliedCatalog } from './cases.ts';
+import { type AppliedCaseCatalog, appliedCaseIds, appliedCatalog } from './caseCatalog.ts';
 import { appliedServiceLesson, serviceLessonSlidePages } from './serviceLessons/routes.ts';
 
 export const appliedIndexPage = 'study/applied';

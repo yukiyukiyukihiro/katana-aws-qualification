@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { type Connect, defineConfig, type HtmlTagDescriptor, loadEnv } from 'vite';
 import { GET as getAwsAnnouncements } from './api/aws-announcements.ts';
+import { clientChunkCheck } from './scripts/client-chunks.ts';
 import { catalogStats } from './scripts/catalog-stats.ts';
 import { certifications, studyCourses } from './src/certifications.ts';
 import { documentImageAttributes } from './src/images/catalog.ts';
@@ -30,7 +31,23 @@ export default defineConfig(({ command, isPreview, mode }) => {
   return {
     appType: command === 'serve' && !isPreview ? 'spa' : 'mpa',
     build: {
-      rollupOptions: {
+      rolldownOptions: {
+        output: {
+          codeSplitting: {
+            groups: [
+              { name: 'react', test: /node_modules\/(?:react|react-dom|scheduler)\// },
+              { name: 'certifications', test: /src\/content\/ja\.json$/ },
+              {
+                name: 'learning-catalog',
+                test: /src\/(?:qualificationLearning\/catalog|images\/catalog|fundamentals\/delivery\/routeManifest)\.json$/,
+              },
+              {
+                name: 'lesson-history',
+                test: /src\/fundamentals\/delivery\/(?:legacy|compatibility)RecordAssets\.json$/,
+              },
+            ],
+          },
+        },
         input: {
           main: resolve(process.cwd(), 'index.html'),
           calendarAuthorizationGoogle: resolve(
@@ -45,9 +62,13 @@ export default defineConfig(({ command, isPreview, mode }) => {
       },
     },
     define: {
+      __KAQ_LOAD_ERRORS__: JSON.stringify(
+        Object.fromEntries(Object.entries(messages).map(([key, copy]) => [key, copy.loadContentError])),
+      ),
       __KAQ_CATALOG_STATS__: JSON.stringify({ certifications: certificationCount, questions }),
     },
     plugins: [
+      clientChunkCheck,
       {
         name: 'local-aws-announcements',
         configureServer(server) {

@@ -2,12 +2,15 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useS
 import localeNames from './locale-names.json' with { type: 'json' };
 import { type Locale, localeForPath, localePath, locales } from './locales';
 import { formatQuantityMessage } from './locales/quantity';
-import { type Message, messages } from './messages';
+import type { Message } from './messages';
+import { dictionaryFor, useDictionary } from '#locale-dictionary';
 import { routeAt } from './routes';
 import { guestLocaleKey, writeGuestPreference } from './sitePreferences/browserStorage';
 import { useSitePreferences } from './sitePreferences/context';
 import type { SitePreferences } from './sitePreferences/repository';
 import { useSiteTheme } from './sitePreferences/useTheme';
+
+declare const __KAQ_LOAD_ERRORS__: Readonly<Record<Locale, string>>;
 
 type Translation = (key: Message, values?: Record<string, string | number>) => string;
 const Preferences = createContext<{
@@ -19,7 +22,7 @@ const Preferences = createContext<{
   changeTheme(theme: SitePreferences['theme']): void;
 }>({
   locale: 'en',
-  t: (key) => messages.en[key],
+  t: (key) => dictionaryFor('en')[key],
   changeLocale() {},
   theme: 'light',
   themeChoice: null,
@@ -73,8 +76,18 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
     else if (site.kind === 'guest') writeGuestPreference(guestLocaleKey, next);
   }
 
+  const dictionary = useDictionary(locale);
+  if (!dictionary) {
+    return (
+      <main className="shell" role="alert">
+        <button type="button" onClick={() => location.reload()}>
+          {__KAQ_LOAD_ERRORS__[locale]}
+        </button>
+      </main>
+    );
+  }
   const t: Translation = (key, values = {}) => {
-    return formatQuantityMessage(locale, key, messages[locale][key], values).replace(
+    return formatQuantityMessage(locale, key, dictionary[key], values).replace(
       /\{(\w+)\}/g,
       (match, name: string) => (Object.hasOwn(values, name) ? String(values[name]) : match),
     );
@@ -85,7 +98,11 @@ export function PreferencesProvider({ children }: { children: ReactNode }) {
   );
 }
 
-export const usePreferences = () => useContext(Preferences);
+export function usePreferences() {
+  const preferences = useContext(Preferences);
+  useDictionary(preferences.locale);
+  return preferences;
+}
 
 export function SiteControls() {
   const { locale, changeLocale, t, theme, changeTheme } = usePreferences();

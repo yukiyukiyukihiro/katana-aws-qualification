@@ -49,8 +49,10 @@ test('double click and input changes during delivery do not create a second requ
 
 test('preview input errors do not call deliver', async ({ page }) => {
   await page.goto('/test/calendar-registration/calendar-registration-harness.html');
+  const action = page.getByRole('button', { name: 'Add activities to a calendar' });
+  await expect(action).toBeVisible();
   await page.evaluate(() => window.calendarRegistrationHarness.rejectPreview());
-  await page.getByRole('button', { name: 'Add activities to a calendar' }).click();
+  await action.click();
   await expect(page.getByRole('alert')).toBeVisible();
   await expect
     .poll(() => page.evaluate(() => window.calendarRegistrationHarness.requests.length))

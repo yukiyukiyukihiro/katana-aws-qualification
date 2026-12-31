@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useAccount } from '../auth/AuthContext.tsx';
 import { type Locale, localePath } from '../locales';
-import { messages } from '../messages';
+import { dictionaryFor } from '#locale-dictionary';
 import studyCopy from '../qualificationLearning/copy.json' with { type: 'json' };
 import { appliedContentFor } from './cases.ts';
 import { appliedCases, appliedDirectory, appliedSlideHref } from './routes.ts';
@@ -30,7 +30,7 @@ export function AppliedDirectoryPage({ locale, interactive }: { locale: Locale; 
   const lessons = selected
     ? entries.filter((lesson) => serviceLessonCovers(lesson, appliedServiceId(selected)))
     : entries;
-  const copy = messages[locale];
+  const copy = dictionaryFor(locale);
   return (
     <main id="main" className="shell applied-case">
       <h1>{directory.title}</h1>

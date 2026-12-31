@@ -1,6 +1,6 @@
 import { termAnchor } from './glossaryAnchor';
 import { type Locale, localePath } from './locales';
-import { messages } from './messages';
+import { dictionaryFor } from '#locale-dictionary';
 
 export function GlossaryLinks({
   locale,
@@ -13,7 +13,7 @@ export function GlossaryLinks({
 }) {
   return (
     <details className="qualification-glossary">
-      <summary>{messages[locale].glossary}</summary>
+      <summary>{dictionaryFor(locale).glossary}</summary>
       <ul>
         {terms.map((term) => (
           <li key={term}>

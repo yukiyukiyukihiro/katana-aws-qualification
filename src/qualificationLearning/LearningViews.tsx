@@ -1,6 +1,6 @@
 import { GlossaryLinks } from '../GlossaryLinks';
 import { type Locale, localePath } from '../locales.ts';
-import { messages } from '../messages.ts';
+import { dictionaryFor } from '#locale-dictionary';
 import studyCopy from './copy.json' with { type: 'json' };
 import {
   qualificationExamHref,
@@ -16,7 +16,7 @@ import type { StudyUnit } from './types';
 export type LearningRoute = NonNullable<ReturnType<typeof qualificationLearningRoute>>;
 
 function ExamLink({ courseId, locale }: { courseId: string; locale: Locale }) {
-  return <a href={qualificationExamHref(locale, courseId)}>{messages[locale].exam}</a>;
+  return <a href={qualificationExamHref(locale, courseId)}>{dictionaryFor(locale).exam}</a>;
 }
 
 export function LearningDirectory({

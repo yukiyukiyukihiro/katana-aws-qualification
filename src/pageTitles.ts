@@ -1,6 +1,7 @@
 import { appliedPageMetadata } from './applied/routes.ts';
 import type { Locale } from './locales';
-import { type Message, messages } from './messages.ts';
+import type { Message } from './messages.ts';
+import { dictionaryFor } from '#locale-dictionary';
 import { qualificationLearningRoute } from './qualificationLearning/routes.ts';
 import { accountTitle } from './routes.ts';
 
@@ -21,7 +22,7 @@ const titles: Record<string, Message> = {
 };
 
 export function pageTitle(page: string | undefined, locale: Locale, certificationName?: string) {
-  const dictionary = messages[locale];
+  const dictionary = dictionaryFor(locale);
   const key = page === undefined ? undefined : titles[page];
   const applied = page === undefined ? undefined : appliedPageMetadata(locale, page);
   const qualification = page === undefined ? undefined : qualificationLearningRoute(locale, page);

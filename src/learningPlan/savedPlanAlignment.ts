@@ -1,5 +1,5 @@
 import type { Locale } from '../locales';
-import { messages } from '../messages';
+import { dictionaryFor } from '#locale-dictionary';
 import { dateInTimezone } from '../milestones/dates';
 import { alignLearningPlans } from './planActualAlignment';
 import { planCompletionVersion, planCompletionVersions } from './planCompletionSources';
@@ -12,7 +12,7 @@ export function savedPlanAlignment(
   now: string,
   timezone: string,
 ) {
-  const copy = messages[locale];
+  const copy = dictionaryFor(locale);
   const labels = {
     review: copy.learningPlanReviewActivity,
     mock: copy.milestoneKindMockExam,
