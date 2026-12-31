@@ -22,7 +22,7 @@ function countMatches(q: Question, locale: Locale) {
   // 本文中の拠点数などと、末尾の選択指示を区別する。
   for (const match of prompt.matchAll(instructions)) {
     const count = match[1] ?? match[2];
-    if (!numbers[n - 2]?.test(match[1] ? count + 'つ' : count)) return false;
+    if (!numbers[n - 2]?.test(match[1] ? `${count}つ` : count)) return false;
   }
   for (const match of prompt.matchAll(
     /(?:选出|选择|選擇|選取|選出)\s*([两兩二三23])(?=[项項个個種种组組條条。.]|$)/gu,
@@ -52,10 +52,10 @@ function countMatches(q: Question, locale: Locale) {
 export function assess(q: Question, original: Question, locale: Locale) {
   const deductions: Record<string, number> = {};
   const stem = (name: string, points: number) => {
-    deductions['prompt.' + name] = points;
+    deductions[`prompt.${name}`] = points;
   };
   const response = (name: string, points: number) => {
-    deductions['answer.' + name] = points;
+    deductions[`answer.${name}`] = points;
   };
   const { prompt, choices, correct, learning } = q;
   const ids = choices.map((choice) => choice.id);

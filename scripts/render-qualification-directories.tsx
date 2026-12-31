@@ -32,14 +32,14 @@ export async function renderQualificationDirectories(
   for (const page of qualificationLearningPages) {
     const route = qualificationLearningRoute(locale, page);
     if (!route) throw new Error(`Missing qualification curriculum route: ${locale}/${page}`);
-    const unit =
-      route.unitId &&
-      (JSON.parse(
-        await readFile(
-          `src/qualificationLearning/content/${route.courseId}/${locale}/${route.unitId}.json`,
-          'utf8',
-        ),
-      ) as StudyUnit | undefined);
+    const unit = route.unitId
+      ? (JSON.parse(
+          await readFile(
+            `src/qualificationLearning/content/${route.courseId}/${locale}/${route.unitId}.json`,
+            'utf8',
+          ),
+        ) as StudyUnit)
+      : undefined;
     await insert(
       locale,
       page,

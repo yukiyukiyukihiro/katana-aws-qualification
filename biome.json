@@ -2,11 +2,12 @@
   "$schema": "https://biomejs.dev/schemas/2.6.12/schema.json",
   "files": {
     "includes": [
+      "api/**",
       "src/**",
       "supabase/functions/**",
       "scripts/**",
       "test/**",
-      "playwright.config.ts",
+      "playwright*.config.ts",
       "public/theme.js",
       "vite.config.ts",
       ".dependency-cruiser.cjs",
@@ -33,13 +34,23 @@
   },
   "overrides": [
     {
-      "includes": ["**/*.ts", "**/*.tsx"],
+      "includes": [
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.mts",
+        "**/*.cts",
+        "**/*.js",
+        "**/*.jsx",
+        "**/*.cjs",
+        "**/*.mjs",
+        "**/*.css"
+      ],
       "linter": {
         "rules": {
           "style": {
             "noExcessiveLinesPerFile": {
               "level": "error",
-              "options": { "maxLines": 150 }
+              "options": { "maxLines": 150, "skipBlankLines": false }
             }
           }
         }

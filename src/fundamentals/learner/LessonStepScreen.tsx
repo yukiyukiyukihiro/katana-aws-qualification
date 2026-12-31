@@ -14,11 +14,11 @@ import { useSavedLessonReload } from '../state/useSavedLessonReload';
 import { LessonConflictRetry } from './LessonConflictRetry';
 import { LessonSlideShell } from './LessonSlideShell';
 import { LessonStepContent } from './LessonStepContent';
-import { stepQuestionPresentation } from './lesson-presentation';
+import { useLessonStepSelection } from './useLessonStepSelection';
 import { useLessonNavigation } from './lessonNavigation';
 import { lessonSlidePresentation } from './lessonSlidePresentation';
 import { useCheckpointPresentation } from './useCheckpointPresentation';
-import { lessonSaveRetry, useRecoveredCompatibleSelection } from './useCompatibleSelections';
+import { lessonSaveRetry } from './useCompatibleSelections';
 import { useLessonActions } from './useLessonActions';
 
 type Props = {
@@ -46,22 +46,8 @@ export function LessonStepScreen({
   const { locale, t } = usePreferences();
   const slide = lessonSlidePresentation(asset.steps, step);
   const displayStep = lessonReadingCopy(slide.display, locale);
-  const { activeFinalSessionId } = snapshot.progress;
-  const active = snapshot.sessions.find((session) => session.sessionId === activeFinalSessionId);
-  const presentationPosition = route.stage === 'final' && route.position ? route.position - 1 : -1;
-  const session = active?.sessionId;
-  const questionPresentation = stepQuestionPresentation(asset, step, session, presentationPosition);
-  const { presentedFinal, question } = questionPresentation;
-  const [selected, setSelected] = useState<string[]>(
-    active?.responses[String(presentedFinal?.canonicalPosition ?? -1)]?.selected ?? [],
-  );
-  const recoveredSelection = useRecoveredCompatibleSelection(
-    question,
-    compatibleSelections || undefined,
-    selected,
-    setSelected,
-    compatibleSelections === false,
-  );
+  const { active, presentationPosition, presentedFinal, question, selected, recoveredSelection } =
+    useLessonStepSelection(asset, snapshot, step, route, compatibleSelections);
   const [feedback, setFeedback] = useState(false);
   const checkpoint = useCheckpointPresentation(question, step.kind === 'checkpoint');
   const [actionError, setActionError] = useState<unknown>();

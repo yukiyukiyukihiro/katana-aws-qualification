@@ -3,6 +3,7 @@ import { requestAsRole } from '../test/data/rest-client';
 import { asset, setupSql, unitId, userId, version } from './current-candidate-member-fixture';
 import { createCandidateRpcClient, psql, psqlAsDatabaseOwner } from './current-candidate-test-shared';
 import { verifyRetiredRpcImport } from './verify-retired-rpc-import';
+import { verifyRetiredFinal } from './verify-retired-rpc-compatibility-final';
 
 const client = createCandidateRpcClient();
 psql(setupSql);
@@ -101,58 +102,12 @@ if (
   ).length !== 1
 )
   throw new Error('legacy start replay duplicated the final session');
-let sessionRevision = startedSnapshot.sessions.find(
+const sessionRevision = startedSnapshot.sessions.find(
   (session: { sessionId: string }) => session.sessionId === '96969696-9696-4969-8969-969696969696',
 )?.revision;
 if (typeof sessionRevision !== 'number') throw new Error('legacy start omitted session revision');
 
-for (let position = 0; position < asset.finalQuestions.length; position += 1) {
-  const question = asset.finalQuestions[position];
-  const response = await requestAsRole(
-    '/rpc/save_fundamentals_final_response',
-    'authenticated',
-    userId,
-    {
-      method: 'POST',
-      body: {
-        p_session_id: '96969696-9696-4969-8969-969696969696',
-        p_expected_revision: sessionRevision,
-        p_position: position,
-        p_question_ref: {
-          questionId: question.id,
-          revision: question.revision,
-          sourceVersion: question.version,
-        },
-        p_selected: ['b'],
-        p_expected_generation: 0,
-        p_receipt_id: `e1e1e1e1-e1e1-41e1-81e1-e1e1e1e1e1${String(position).padStart(2, '0')}`,
-        p_duration_ms: 10,
-        p_cursor_position: position,
-      },
-    },
-  );
-  if (!response.ok)
-    throw new Error(`legacy final response failed: ${response.status} ${await response.text()}`);
-  const responseSnapshot = await response.json();
-  readLessonSnapshot(responseSnapshot, asset);
-  sessionRevision = responseSnapshot.sessions.find(
-    (session: { sessionId: string }) => session.sessionId === '96969696-9696-4969-8969-969696969696',
-  )?.revision;
-  if (typeof sessionRevision !== 'number')
-    throw new Error('legacy final response omitted session revision');
-}
-
-const finalized = await requestAsRole('/rpc/finalize_fundamentals_final', 'authenticated', userId, {
-  method: 'POST',
-  body: {
-    p_session_id: '96969696-9696-4969-8969-969696969696',
-    p_expected_revision: sessionRevision,
-    p_expected_generation: 0,
-  },
-});
-if (!finalized.ok)
-  throw new Error(`legacy finalize failed: ${finalized.status} ${await finalized.text()}`);
-readLessonSnapshot(await finalized.json(), asset);
+await verifyRetiredFinal(userId, asset, '96969696-9696-4969-8969-969696969696', sessionRevision);
 
 await verifyRetiredRpcImport(client);
 

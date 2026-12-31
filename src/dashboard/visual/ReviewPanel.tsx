@@ -9,14 +9,12 @@ import type { DashboardWidget } from '../preferenceTypes';
 import type { DashboardReview } from '../summaryTypes';
 import type { DashboardLessonData } from '../viewTypes';
 import { dashboardChartPageSize, useDashboardDensity } from './DashboardDensity';
-import { DashboardDataTable } from './DataTable';
+import { reviewIdentity as identity, ReviewTable } from './ReviewTable';
 import { DashboardPagePicker } from './PagePicker';
 import { ValueBars } from './ValueBars';
 
 type ReviewQuestion = Pick<Question, 'title' | 'categoryLabel' | 'versionLabel' | 'locale'>;
 
-const identity = (row: DashboardReview) =>
-  JSON.stringify([row.certificationId, row.questionId, row.questionRevision, row.sourceVersion]);
 export function ReviewPanel({
   widget,
   review,
@@ -112,43 +110,19 @@ export function ReviewPanel({
           format={(value) => String(value ?? 0)}
         />
       )}
-      <DashboardDataTable
+      <ReviewTable
+        rows={scope.rows}
         primary={widget.chart === 'table'}
-        keepInCompact
-        caption={t('dashboardWidgetReviews')}
-        columns={[
-          { id: 'title', label: t('dashboardGroup') },
-          { id: 'category', label: t('dashboardCategory') },
-          { id: 'revision', label: t('dashboardRevision') },
-          { id: 'wrong', label: t('dashboardMetricIncorrect'), numeric: true },
-          { id: 'total', label: t('dashboardAnswers'), numeric: true },
-          { id: 'latest', label: t('dashboardLastAnsweredAt') },
-        ]}
-        rows={scope.rows.map((row) => {
-          const href =
-            row.unitId === null
-              ? dashboardCourseLink(row.certificationId, locale, 'review')
-              : dashboardLessonLink(row.unitId, row.contentVersion, lessons, locale);
-          return {
-            id: identity(row),
-            cells: {
-              title: (
-                <span lang={question(row)?.locale}>
-                  {href ? <a href={href}>{title(row)}</a> : title(row)}
-                </span>
-              ),
-              category: category(row),
-              revision: revision(row),
-              wrong: String(row.incorrectCount),
-              total: String(row.answered),
-              latest: new Intl.DateTimeFormat(locale, {
-                dateStyle: 'medium',
-                timeStyle: 'short',
-                timeZone: timezone,
-              }).format(new Date(row.latestAnsweredAt)),
-            },
-          };
-        })}
+        timezone={timezone}
+        title={title}
+        category={category}
+        revision={revision}
+        language={(row) => question(row)?.locale}
+        hrefFor={(row) =>
+          row.unitId === null
+            ? dashboardCourseLink(row.certificationId, locale, 'review')
+            : dashboardLessonLink(row.unitId, row.contentVersion, lessons, locale)
+        }
       />
       <DashboardPagePicker
         chart={widget.chart === 'bar'}

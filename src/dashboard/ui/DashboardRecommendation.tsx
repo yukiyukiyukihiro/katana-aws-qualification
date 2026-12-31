@@ -4,7 +4,7 @@ import { usePreferences } from '../../preferences';
 import { useDashboardDisplayLabels } from '../displayLabels';
 import { dashboardRecentExam, dashboardRecommendation } from '../recommendation';
 import type { DashboardViewProps } from '../viewTypes';
-import { DashboardPlanAction } from './DashboardPlanAction';
+import { DashboardRecommendationAction } from './DashboardRecommendationAction';
 
 type Props = Pick<
   DashboardViewProps,
@@ -45,76 +45,18 @@ export function DashboardRecommendation({
       : undefined;
   const exam = recent ? dashboardRecentExam(recent) : undefined;
 
-  function nextAction() {
-    if (planProgress?.recommendation) {
-      const planned = planProgress.recommendation;
-      return (
-        <DashboardPlanAction
-          planned={planned}
-          deadline={
-            planProgress.scheduleRisks.find(
-              ({ certificationId }) => certificationId === planned.certificationId,
-            )?.deadline
-          }
-          reviewHref={decision.kind === 'review' ? decision.followup.href : undefined}
-        />
-      );
-    }
-    switch (decision.kind) {
-      case 'loading':
-        return <p role="status">{t('accountLoading')}</p>;
-      case 'unavailable':
-        return (
-          <>
-            <p role="status">{t('dashboardRecommendationUnavailable')}</p>
-            <div className="dashboard-action-links">
-              <button type="button" className="primary" onClick={onRefresh}>
-                {t('progressRetry')}
-              </button>
-              <a className="dashboard-secondary-action" href={decision.href}>
-                {t('learnFundamentals')}
-              </a>
-            </div>
-          </>
-        );
-      case 'review': {
-        const { followup } = decision;
-        const subject = followup.title ?? display.certification(followup.certificationId ?? '');
-        return (
-          <>
-            <p>{subject}</p>
-            <a className="primary" href={followup.href}>
-              {t('review')}
-            </a>
-          </>
-        );
-      }
-      case 'resume':
-        return (
-          <>
-            <p>{decision.title}</p>
-            <a className="primary" href={decision.href}>
-              {t('dashboardRecommendationResume')}
-            </a>
-          </>
-        );
-      case 'fundamentals':
-      case 'applied':
-        return (
-          <a className="primary" href={decision.href}>
-            {t(
-              decision.kind === 'fundamentals'
-                ? 'dashboardRecommendationStart'
-                : 'dashboardRecommendationApplied',
-            )}
-          </a>
-        );
-    }
-  }
   return (
     <section className="card dashboard-next-action" aria-labelledby="dashboard-next-action-title">
       <h2 id="dashboard-next-action-title">{t('dashboardRecommendationTitle')}</h2>
-      <div className="dashboard-next-action-body">{nextAction()}</div>
+      <div className="dashboard-next-action-body">
+        <DashboardRecommendationAction
+          decision={decision}
+          planProgress={planProgress}
+          onRefresh={onRefresh}
+          certification={display.certification}
+          t={t}
+        />
+      </div>
       {recent && (
         <details>
           <summary>{t('dashboardRecommendationEvidence')}</summary>

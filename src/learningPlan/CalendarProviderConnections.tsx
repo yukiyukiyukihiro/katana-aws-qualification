@@ -3,7 +3,7 @@ import { usePreferences } from '../preferences';
 import { CalendarConnectionFailure } from './CalendarConnectionFailure';
 import { CalendarConnectionManagement } from './CalendarConnectionManagement';
 import { CalendarDestinationConfirmation } from './CalendarDestinationConfirmation';
-import { CalendarProviderButton } from './CalendarProviderButton';
+import { CalendarProviderOptions } from './CalendarProviderOptions';
 import {
   type CalendarLoginProvider,
   providerNames,
@@ -78,56 +78,14 @@ export function CalendarProviderConnections({
           {t(available ? 'learningPlanCalendarConnectionUnavailable' : 'accountLoading')}
         </p>
       )}
-      {primary && (
-        <div className="plan-calendar-primary">
-          {!(choice.status === 'calendars' && choice.provider === primary.provider) && (
-            <CalendarProviderButton
-              entry={primary}
-              primary
-              onList={(provider) => void list(provider)}
-              onConnect={startConnection}
-            />
-          )}
-        </div>
-      )}
-      {secondary.length > 0 &&
-        (primary ? (
-          <details className="plan-calendar-secondary">
-            <summary>{t('learningPlanCalendarOtherProviders')}</summary>
-            <div className="layout-stack">
-              {secondary.map((entry) => (
-                <span key={entry.provider}>
-                  <CalendarProviderButton
-                    entry={entry}
-                    onList={(provider) => void list(provider)}
-                    onConnect={startConnection}
-                  />
-                </span>
-              ))}
-            </div>
-          </details>
-        ) : (
-          <div className="plan-calendar-selection">
-            {secondary.map((entry) => (
-              <span key={entry.provider}>
-                <CalendarProviderButton
-                  entry={entry}
-                  onList={(provider) => void list(provider)}
-                  onConnect={startConnection}
-                />
-              </span>
-            ))}
-          </div>
-        ))}
-      {unavailableGoogle && (
-        <div className="plan-calendar-primary">
-          <CalendarProviderButton
-            entry={unavailableGoogle}
-            onList={(provider) => void list(provider)}
-            onConnect={startConnection}
-          />
-        </div>
-      )}
+      <CalendarProviderOptions
+        primary={primary}
+        secondary={secondary}
+        unavailableGoogle={unavailableGoogle}
+        selected={choice.status === 'calendars' ? choice.provider : undefined}
+        onList={(provider) => void list(provider)}
+        onConnect={startConnection}
+      />
       <CalendarConnectionManagement
         connections={connectedOrRetained}
         onUpdate={(provider, action) => void updateLink(provider, action)}
@@ -137,10 +95,7 @@ export function CalendarProviderConnections({
           reason={choice.reason}
           provider={choice.provider}
           onRetry={() => void retryAvailability()}
-          onReconnect={(provider) => {
-            beforeAuthorize?.(provider);
-            void connect(provider, locale, true);
-          }}
+          onReconnect={(provider) => startConnection(provider, true)}
         />
       )}
       {choice.status === 'calendars' && (

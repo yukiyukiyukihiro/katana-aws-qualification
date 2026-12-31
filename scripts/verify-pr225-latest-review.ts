@@ -1,75 +1,25 @@
-import { requestAsRole } from '../test/data/rest-client.ts';
 import {
   startCandidateDatabase,
   stopCandidateDatabase,
 } from './current-candidate-integration-shared.ts';
+import { requestAsRole } from '../test/data/rest-client.ts';
 import { psql, psqlAsDatabaseOwner } from './current-candidate-test-shared.ts';
-
-const userId = '51515151-5151-4515-8515-515151515151';
-const generation = 0;
-const auditUnit = 'fundamentals.pr225-audit-candidate-only';
-const requiredUnit = 'fundamentals.pr225-required-final-start';
-const replayUnit = 'fundamentals.pr225-final-replay';
-const version = 'review-v1';
-const requiredSessionId = '52525252-5252-4525-8525-525252525252';
-const replaySessionId = '53535353-5353-4535-8535-535353535353';
-
-function sqlLiteral(value: unknown) {
-  return `'${String(value).replaceAll("'", "''")}'`;
-}
-
-function finalQuestions(prefix: string) {
-  return Array.from({ length: 12 }, (_, index) => ({
-    position: index,
-    questionId: `${prefix}-final-${index + 1}`,
-    revision: 1,
-    sourceVersion: version,
-    category: 'review',
-    selectionPolarity: 'correct',
-    requiredChoices: 1,
-    choiceIds: ['a', 'b'],
-    correctChoiceIds: ['a'],
-  }));
-}
-
-function catalogSql(unitId: string, plan: unknown[], questions: unknown[]) {
-  return `insert into public.published_fundamentals_catalogs(unit_id, content_version, content_hash, plan, final_questions)
-    values (${sqlLiteral(unitId)}, ${sqlLiteral(version)}, extensions.digest(${sqlLiteral(unitId)}, 'sha256'),
-      ${sqlLiteral(JSON.stringify(plan))}::jsonb, ${sqlLiteral(JSON.stringify(questions))}::jsonb);`;
-}
-
-async function rpc<T>(name: string, body: Record<string, unknown>) {
-  const response = await requestAsRole(`/rpc/${name}`, 'authenticated', userId, {
-    method: 'POST',
-    body,
-  });
-  const text = await response.text();
-  if (!response.ok) throw new Error(`${name} failed: ${response.status} ${text}`);
-  return JSON.parse(text) as T;
-}
-
-const requiredPlan = [
-  { position: 1, kind: 'slide', id: 'required-slide', required: true },
-  {
-    position: 2,
-    kind: 'checkpoint',
-    id: 'required-checkpoint-step',
-    required: true,
-    question: {
-      questionId: 'required-checkpoint-question',
-      revision: 1,
-      sourceVersion: version,
-      category: 'review',
-      selectionPolarity: 'correct',
-      requiredChoices: 1,
-      explanationRef: 'checkpoint:required-checkpoint-question',
-      choiceIds: ['a', 'b'],
-      correctChoiceIds: ['a'],
-    },
-  },
-];
-
-const replayPlan = [{ position: 1, kind: 'slide', id: 'replay-slide', required: true }];
+import {
+  userId,
+  generation,
+  auditUnit,
+  requiredUnit,
+  replayUnit,
+  version,
+  requiredSessionId,
+  replaySessionId,
+  sqlLiteral,
+  finalQuestions,
+  catalogSql,
+  rpc,
+  requiredPlan,
+  replayPlan,
+} from './verify-pr225-latest-review-fixture.ts';
 
 try {
   await startCandidateDatabase([

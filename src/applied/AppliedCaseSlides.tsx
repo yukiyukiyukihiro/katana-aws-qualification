@@ -8,6 +8,7 @@ import { usePreferences } from '../preferences';
 import { ProgressConsent } from '../progress/ProgressConsent';
 import { AppliedReflectionSlide } from './AppliedReflectionSlide';
 import { AppliedSectionContent } from './AppliedSectionContent';
+import { moveSlide } from './moveSlide';
 import { appliedIndexPage, appliedSlideHref } from './routes';
 import { SlideAccountStatus } from './SlideAccountStatus';
 import { appliedCaseShortTitle } from './serviceCatalog';
@@ -69,12 +70,7 @@ function AppliedSlideSession({
   }
 
   function moveTo(stepId: string) {
-    const url = new URL(location.href);
-    if (url.searchParams.has('step')) {
-      url.searchParams.delete('step');
-      window.history.replaceState(window.history.state, '', url);
-    }
-    apply({ stepId });
+    moveSlide(() => apply({ stepId }));
   }
 
   function advance() {

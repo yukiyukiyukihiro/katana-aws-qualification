@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { answerLabels, choiceLabel } from './choiceLabels';
+import { answerLabels } from './choiceLabels';
 import type { Attempt } from './history';
 import { LearningNotes } from './LearningNotes';
 import { usePreferences } from './preferences';
 import { QuestionClarifications } from './QuestionClarifications';
 import { isAnswerComplete, type Question } from './questions';
-import { StructuredAnswerFields, StructuredAnswerReview } from './StructuredAnswer';
+import { QuestionAnswerFields } from './QuestionAnswerFields';
 
 type Props = {
   question: Question;
@@ -117,64 +117,13 @@ export function QuestionCard({
           </p>
         )}
         {result && <LearningNotes question={question} selected={result.selected} showFigure />}
-        {question.format ? (
-          result ? (
-            <StructuredAnswerReview question={question} selected={result.selected} />
-          ) : (
-            <fieldset disabled={busy}>
-              <legend className="sr-only">{t('choices')}</legend>
-              <StructuredAnswerFields
-                question={question}
-                selected={selected}
-                onChange={changeSelection}
-              />
-            </fieldset>
-          )
-        ) : (
-          <fieldset disabled={busy || !!result}>
-            <legend className={result ? 'choice-legend' : 'sr-only'}>
-              {result ? t('optionExplanations') : t('choices')}
-            </legend>
-            {question.choices.map((choice) => {
-              const checked = selected.includes(choice.id);
-              const correct = result?.correct.includes(choice.id);
-              return (
-                <div key={choice.id} className="choice-wrap">
-                  <label
-                    className={`choice ${result ? (correct ? 'right' : checked ? 'wrong' : '') : checked ? 'picked' : ''}`}
-                  >
-                    <input
-                      type={count === 1 ? 'radio' : 'checkbox'}
-                      name="answer"
-                      value={choice.id}
-                      checked={checked}
-                      disabled={!result && count > 1 && !checked && selected.length === count}
-                      onChange={() =>
-                        (() => {
-                          const next =
-                            count === 1
-                              ? [choice.id]
-                              : checked
-                                ? selected.filter((id) => id !== choice.id)
-                                : [...selected, choice.id];
-                          changeSelection(next);
-                        })()
-                      }
-                    />
-                    <span className="letter">{choiceLabel(question.choices, choice.id)}</span>
-                    <span lang={question.locale ?? locale}>{choice.text}</span>
-                  </label>
-                  {result && (
-                    <p className="explanation">
-                      <strong>{correct ? t('correct') : t('incorrect')}</strong>{' '}
-                      <span lang={question.locale ?? locale}>{choice.explanation}</span>
-                    </p>
-                  )}
-                </div>
-              );
-            })}
-          </fieldset>
-        )}
+        <QuestionAnswerFields
+          question={question}
+          selected={selected}
+          result={result}
+          busy={busy}
+          onChange={changeSelection}
+        />
         {error && <p role="alert">{t('studySaveFailed')}</p>}
         {result ? (
           <div className="answer-footer">

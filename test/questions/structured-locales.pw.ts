@@ -32,7 +32,7 @@ for (const format of ['ordering', 'matching'] as const) {
       choiceOrder = [...choiceOrder.slice(1), choiceOrder[0]];
     }
 
-    await page.goto(localePath('en', 'study/scs-c03') + '?mode=study');
+    await page.goto(`${localePath('en', 'study/scs-c03')}?mode=study`);
     await page.getByRole('button', { name: messages.en.cookieNecessary, exact: true }).click();
     await acceptTermsIfNeeded(page);
     await page.getByLabel(messages.en.progressStorageAllow, { exact: true }).check();
@@ -55,7 +55,7 @@ for (const format of ['ordering', 'matching'] as const) {
       },
       { examStorageKey, key, choiceOrder },
     );
-    await page.goto(localePath('en', 'study/scs-c03') + '?mode=exam');
+    await page.goto(`${localePath('en', 'study/scs-c03')}?mode=exam`);
     const prompt = page.locator('.prompt');
     await expect(prompt).toHaveText(englishQuestion.prompt);
     await expect(prompt).toHaveAttribute('lang', 'en');

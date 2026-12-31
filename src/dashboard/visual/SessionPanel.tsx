@@ -2,27 +2,15 @@ import { useState } from 'react';
 import { usePreferences } from '../../preferences';
 import { useDashboardDisplayLabels } from '../displayLabels';
 import type { DashboardWidget } from '../preferenceTypes';
-import type { DashboardStats } from '../statTypes';
 import type { DashboardSummary } from '../summaryTypes';
 import { metricKeys } from '../ui/dashboardLabels';
 import type { DashboardLessonData } from '../viewTypes';
 import { useDashboardDensity } from './DashboardDensity';
-import { DashboardDataTable } from './DataTable';
+import { type Session, SessionTable } from './SessionTable';
 import { FinalPassRates } from './FinalPassRates';
 import { dashboardMetricValue, formatDashboardValue } from './format';
 import { TimeChart } from './TimeChart';
 
-type Session = {
-  id: string;
-  series: string;
-  label: string;
-  submittedAt: string | null;
-  lastAnsweredAt: string | null;
-  questionCount: number | null;
-  stats: DashboardStats;
-  allAnswers: DashboardStats;
-  result: string;
-};
 export function SessionPanel({
   widget,
   summary,
@@ -45,8 +33,6 @@ export function SessionPanel({
           timeStyle: 'short',
           timeZone: timezone,
         }).format(new Date(value));
-  const ratio = (stats: DashboardStats) =>
-    `${stats.correct} / ${stats.answered} · ${formatDashboardValue(dashboardMetricValue(stats, 'accuracy'), 'accuracy', locale, t('dashboardNotMeasured'))}`;
   const sessions: Session[] = [
     ...summary.exams.map((exam) => ({
       id: exam.examId,
@@ -128,40 +114,11 @@ export function SessionPanel({
           </div>
         ))}
       <FinalPassRates sessions={summary.lessonFinals} lessons={lessons} />
-      <DashboardDataTable
+      <SessionTable
+        sessions={sessions}
         primary={widget.chart === 'table' || series.length === 0}
-        keepInCompact={sessions.some((session) => session.submittedAt === null)}
-        caption={`${t('dashboardWidgetExams')} · ${timezone}`}
-        columns={[
-          { id: 'label', label: t('dashboardGroup') },
-          { id: 'submitted', label: t('dashboardSubmittedAt') },
-          { id: 'answered', label: t('dashboardLastAnsweredAt') },
-          { id: 'count', label: t('dashboardQuestionCount'), numeric: true },
-          { id: 'scoped', label: t('dashboardScopedAnswers'), numeric: true },
-          { id: 'full', label: t('dashboardFullExam'), numeric: true },
-          { id: 'duration', label: t('dashboardMetricDuration'), numeric: true },
-          { id: 'result', label: t('dashboardPassStatus') },
-        ]}
-        rows={sessions.map((session) => ({
-          id: session.id,
-          cells: {
-            label: session.label,
-            submitted: date(session.submittedAt),
-            answered:
-              session.lastAnsweredAt === null ? t('dashboardNotMeasured') : date(session.lastAnsweredAt),
-            count:
-              session.questionCount === null ? t('dashboardNotMeasured') : String(session.questionCount),
-            scoped: ratio(session.stats),
-            full: ratio(session.allAnswers),
-            duration: formatDashboardValue(
-              session.stats.durationMs,
-              'durationMs',
-              locale,
-              t('dashboardNotMeasured'),
-            ),
-            result: session.result,
-          },
-        }))}
+        timezone={timezone}
+        date={date}
       />
     </div>
   );

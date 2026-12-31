@@ -17,6 +17,7 @@ import { useDashboardData } from './useDashboardData';
 import { useDashboardSettings } from './useDashboardSettings';
 import type { DashboardViewProps } from './viewTypes';
 import { applyDashboardWidgetDraft } from './widgetDraft';
+import { DashboardSettingsLoading } from './DashboardSettingsLoading';
 
 export function DashboardReady({
   store,
@@ -102,18 +103,13 @@ export function DashboardReady({
   const data = useDashboardData(cycle, retry);
   if (settings.status !== 'ready')
     return (
-      <main id="main" className="shell account-page">
-        <h1>{t('accountDashboard')}</h1>
-        {storageControl}
-        <p role={settings.status === 'error' ? 'alert' : 'status'}>
-          {t(settings.status === 'error' ? 'dashboardError' : 'accountLoading')}
-        </p>
-        {settings.status === 'error' && (
-          <button type="button" onClick={settings.reload}>
-            {t('progressRetry')}
-          </button>
-        )}
-      </main>
+      <DashboardSettingsLoading
+        status={settings.status}
+        title={t('accountDashboard')}
+        storageControl={storageControl}
+        retry={settings.reload}
+        t={t}
+      />
     );
   return (
     <DashboardView

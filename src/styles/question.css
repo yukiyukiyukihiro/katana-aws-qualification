@@ -1,0 +1,119 @@
+.question-meta,
+.progress {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  color: var(--question-meta);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.question-meta span {
+  background: var(--surface);
+  border-radius: 5px;
+  padding: 2px 8px;
+}
+.progress progress {
+  height: 12px;
+  flex: 1;
+  accent-color: var(--link);
+}
+.prompt {
+  margin-bottom: 20px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.choice-wrap {
+  margin-bottom: 10px;
+}
+.choice {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  min-height: 52px;
+}
+.choice:has(input:disabled) {
+  cursor: default;
+}
+.choice input {
+  accent-color: var(--link);
+  flex: none;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.letter {
+  flex: none;
+  font-weight: 800;
+}
+.picked {
+  background: var(--picked);
+  border-color: var(--pick-line);
+}
+.right {
+  background: var(--right);
+  border-color: var(--right-line);
+}
+.wrong {
+  background: var(--wrong);
+  border-color: var(--wrong-line);
+}
+.explanation {
+  margin: 6px 6px 14px;
+  font-size: 0.9rem;
+}
+.structured-answer-fields {
+  display: grid;
+  gap: 10px;
+}
+.structured-answer-field {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  align-items: center;
+  gap: 6px 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+.structured-answer-field select {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+}
+.structured-answer-review {
+  display: grid;
+  gap: 10px;
+  padding: 0;
+  list-style: none;
+}
+.structured-answer-review li {
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 12px;
+  overflow-wrap: anywhere;
+}
+.structured-answer-review dl {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 14px;
+  margin: 8px 0;
+}
+.structured-answer-review dt {
+  font-size: 0.85rem;
+  font-weight: 750;
+}
+.structured-answer-review dd,
+.structured-answer-review .explanation {
+  margin: 0;
+}

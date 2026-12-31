@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ExamBlueprint } from './certifications';
 import { ExamNavigation, type Filter } from './ExamNavigation';
+import { ExamProgress } from './ExamProgress';
 import { ExamQuestion } from './ExamQuestion';
 import { ExamResults } from './ExamResults';
 import { ExamResultsButton } from './ExamResultsButton';
 import { ExamSaveError } from './ExamSaveError';
 import { ExamSetup } from './ExamSetup';
-import { getResponse, remainingLabel } from './exam';
+import { getResponse } from './exam';
 import type { Attempt } from './history';
 import { usePreferences } from './preferences';
 import type { Question } from './questions';
@@ -50,45 +51,25 @@ export function ExamMode({
     },
     certificationId,
   });
-  const {
-    draft,
-    now,
-    error,
-    byKey,
-    questions,
-    correctRevision,
-    question,
-    key,
-    choiceOrder,
-    attempts,
-    completed,
-    expired,
-    available,
-    unanswered,
-    dialog,
-    submit,
-    start,
-    update,
-    saving,
-  } = session;
-  const busy = session.submitting || saving || session.reloading;
+  const { draft, error, correctRevision, question, key, expired } = session;
+  const busy = session.submitting || session.saving || session.reloading;
   useEffect(() => {
     if (draft?.position !== undefined) questionHeading.current?.focus();
   }, [draft?.position]);
 
-  if (completed)
+  if (session.completed)
     return (
       <ExamResults
-        attempts={attempts}
-        byKey={byKey}
+        attempts={session.attempts}
+        byKey={session.byKey}
         choiceOrders={draft?.choiceOrders}
         blueprint={blueprint}
-        available={available}
+        available={session.available}
         saving={busy}
         error={error}
         showAll={showAll}
         onShowAll={setShowAll}
-        onStart={start}
+        onStart={session.start}
         t={t}
       />
     );
@@ -97,9 +78,9 @@ export function ExamMode({
       <>
         <ExamSetup
           blueprint={blueprint}
-          available={available}
+          available={session.available}
           saving={busy}
-          onStart={start}
+          onStart={session.start}
           error={error}
           t={t}
         />
@@ -113,44 +94,39 @@ export function ExamMode({
   const response = getResponse(draft, key);
   return (
     <>
-      <div className={`exam-bar ${draft.deadline - now <= 300_000 ? 'ending' : ''}`}>
-        <div>
-          <strong>{t('position', { current: draft.position + 1, total: questions.length })}</strong>
-          <br />
-          <span>
-            {t('answered')} {questions.length - unanswered} · {t('unanswered')} {unanswered}
-          </span>
-        </div>
-        <div className="exam-clock" role="timer" aria-label={t('remaining')}>
-          {remainingLabel(draft.deadline, now)}
-        </div>
-      </div>
+      <ExamProgress
+        position={draft.position}
+        total={session.questions.length}
+        unanswered={session.unanswered}
+        deadline={draft.deadline}
+        now={session.now}
+      />
       {expired && <p className="notice">{t('expired')}</p>}
       <ExamSaveError busy={busy} error={error} onReload={session.reload} t={t} />
       <SiteAd placement="inline" />
       <ExamQuestion
         draft={draft}
         question={question}
-        choiceOrder={choiceOrder}
+        choiceOrder={session.choiceOrder}
         response={response}
         expired={expired}
         submitting={busy}
         t={t}
         heading={questionHeading}
-        onUpdate={update}
+        onUpdate={session.update}
       />
       <ExamNavigation
         draft={draft}
-        questions={questions}
+        questions={session.questions}
         filter={filter}
         expired={expired}
         submitting={busy}
-        unanswered={unanswered}
-        dialog={dialog}
+        unanswered={session.unanswered}
+        dialog={session.dialog}
         t={t}
         onFilter={setFilter}
-        onUpdate={update}
-        onSubmit={() => void submit()}
+        onUpdate={session.update}
+        onSubmit={() => void session.submit()}
       />
     </>
   );

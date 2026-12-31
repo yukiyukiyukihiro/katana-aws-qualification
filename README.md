@@ -17,11 +17,17 @@ Node.js 26とBun 1.5.0を使用する。`bun install --frozen-lockfile` で依�
 
 単位付き数値の置換は、認識できた時間・容量・割合を共通の単位へ換算して検査する。数詞、月名、時刻などの自然な表記変更や、数値の意味全体は設問ごとのAIレビューで確認する。検査範囲と回帰証跡は `docs/reviews/20261121-translation-quantity-lint.json` に記録する。
 
-TypeScriptとTSXは1ファイル150行までとし、Biomeで検査する。`bun run duplicates:check` はソースと開発スクリプトの重複や構造の近い関数を、`bun run architecture:check` は循環依存、解決できない参照、UIへの依存の向きを検査する。いずれも `bun run check` に含まれる。
+実装は空行・コメントを含めて1ファイル150行以内に収める。`bun run lint` では TypeScript、TSX、JavaScript、CSS を Biome の `noExcessiveLinesPerFile` で検査し、続けて `bun run lines:check` で物理行数を数える。`bun run duplicates:check` は `src`、`api`、`scripts` の重複や構造の近い関数を、`bun run architecture:check` は `src` と `api` の循環依存、解決できない参照、UIへの依存の向きを検査する。`bun run data:typecheck` は演習・復習の単体テストとブラウザテストをそれぞれの実行環境の型定義で検査する。いずれも `bun run check` に含まれる。
 
-PR ではテスト、検査スクリプト、スタイル、SQL、ワークフローを含む実装の物理行数も検査します。200行を超える追加・変更はエラーです。既存の超過はファイル名と行数を表示します。全件をエラーとして点検するには `git ls-files -z | bun scripts/source-length.ts` を使います。適用済みのマイグレーションは履歴の照合に使うため、修正は新しいマイグレーションに記述します。
+物理行数の検査にはテスト、検査スクリプト、HTML、SQL、ワークフローも含める。151行以上はエラーとし、変更のない既存のマイグレーションのみ超過を報告する。手元では未追跡ファイルと HEAD からの変更、PR ではベースからの変更も確認する。既存の超過もエラーとして点検するには `git ls-files -z | bun scripts/source-length.ts` を使う。適用済みのマイグレーションは履歴の照合に使うため、修正は新しいマイグレーションに記述する。
 
 基礎学習の翻訳処理は、`NATURAL_NARRATIVE_SHARDS` に分割数、`NATURAL_NARRATIVE_SHARD` に 0 から始まる担当番号を指定できます。同じ原稿の全担当で分割数を揃えます。未指定時は1回ですべて処理します。同じ設問IDの異なる版は別のレビューに分けます。壊れたキャッシュの読み込みに失敗した場合は、再生成前に原因を確認してください。
+
+### 読み込みと学習履歴の性能を確認する
+
+`bun run build` は圧縮前の JavaScript が最小化後に1ファイル500,000バイトを超えると失敗する。初期画面から静的にたどれる依存に、言語辞書・用語集の本文・応用事例の本文・旧版の記録データが混ざった場合も検出する。画面では `usePreferences()` から翻訳を取得し、描画中に辞書を直接参照する場合は `#locale-dictionary` を使う。全言語の辞書をまとめた `src/messages.ts` は静的ページ生成と検査で使う。
+
+`bun run data:integration` では専用の PostgreSQL に履歴を作り、[単元別の実行計画](test/data/verify-history-plans.sql)を `EXPLAIN (ANALYZE, BUFFERS)` で検査する。統計情報を更新したうえで、オプティマイザが選んだ索引、不要な並べ替えの有無、返却件数を確認し、検査用データはロールバックする。
 
 ## 問題の追加・改訂
 
